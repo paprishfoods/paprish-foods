@@ -161,7 +161,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                     </span>
                 </button>
             </div>
-            <div className="mx-auto mt-6 flex w-full max-w-xs flex-col items-center justify-center gap-2.5 px-3 sm:mt-8 sm:max-w-sm sm:gap-3 lg:mt-10 lg:max-w-md">
+            <div className="mx-auto mt-12 flex w-full max-w-xs flex-col items-center justify-center gap-2.5 px-3 sm:mt-8 sm:max-w-sm sm:gap-3 lg:mt-10 lg:max-w-md">
                 <a href="#products" aria-label="Explore Paprish Foods products" className="group flex w-full min-h-11 items-center justify-center gap-2 rounded-full border border-paprish-200 bg-white/90 py-1.5 pl-4 pr-2 text-xs font-semibold text-charcoal shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-paprish-400 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 sm:min-h-12 sm:pl-5 sm:text-sm lg:min-h-14 lg:gap-3 lg:py-3 lg:pl-7 lg:text-base">
                     <span className="lg:hidden">Explore Products</span>
                     <span className="hidden lg:inline">Explore Our Products</span>
@@ -180,7 +180,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
 
     // --- Outer container – always rendered with same padding ---
     return (
-        <section aria-label="Featured offers" className="relative flex min-h-[100svh] w-full flex-col overflow-hidden pb-14 pt-32 sm:pb-16 sm:pt-48 lg:pb-20 lg:pt-64 xl:pt-72">
+        <section aria-label="Featured offers" className="relative flex min-h-[100svh] w-full flex-col overflow-hidden pb-14 pt-32 sm:pb-16 sm:pt-48 lg:pb-20 lg:pt-56 xl:pt-64">
             <img
                 src="/images/spice-sprig.svg"
                 alt=""
