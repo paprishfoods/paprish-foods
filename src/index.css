@@ -60,23 +60,51 @@ section[id], main[id] {
   scroll-margin-top: 5.5rem;
 }
 
-/* A quiet spice-dust texture and engraved arcs add warmth to the broad section backgrounds. */
+/* Parchment wash with a hand-drawn spice sprig for a clear, brand-specific backdrop. */
 .spice-paper {
   background-image:
-    radial-gradient(circle, rgb(110 67 38 / 8%) 0.7px, transparent 0.85px),
-    radial-gradient(circle at 100% 0%, transparent 0 11rem, rgb(196 133 61 / 7%) 11rem 11.06rem, transparent 11.12rem 15rem, rgb(196 133 61 / 9%) 15rem 15.07rem, transparent 15.14rem 19rem, rgb(196 133 61 / 6%) 19rem 19.07rem, transparent 19.14rem 23rem, rgb(196 133 61 / 4%) 23rem 23.06rem, transparent 23.12rem),
-    radial-gradient(circle at 4% 92%, transparent 0 5rem, rgb(221 31 31 / 4%) 5rem 5.06rem, transparent 5.12rem 7rem, rgb(221 31 31 / 3%) 7rem 7.05rem, transparent 7.1rem),
-    radial-gradient(circle at 84% 76%, transparent 0 2.3rem, rgb(196 133 61 / 6%) 2.3rem 2.36rem, transparent 2.42rem 3.4rem, rgb(196 133 61 / 4%) 3.4rem 3.45rem, transparent 3.5rem);
-  background-size: 32px 32px, 100% 100%, 100% 100%, 100% 100%;
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    url("/images/spice-sprig.svg"),
+    radial-gradient(ellipse at 14% 22%, rgb(221 160 90 / 13%), transparent 34%),
+    radial-gradient(ellipse at 87% 78%, rgb(221 31 31 / 3%), transparent 30%),
+    radial-gradient(circle, rgb(110 67 38 / 6%) 0.65px, transparent 0.85px);
+  background-size: 19rem auto, 100% 100%, 100% 100%, 34px 34px;
+  background-position: right -2rem top 23%, center, center, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
 }
 
 .spice-paper--lower-left {
   background-image:
-    radial-gradient(circle, rgb(110 67 38 / 8%) 0.7px, transparent 0.85px),
-    radial-gradient(circle at 0% 100%, transparent 0 11rem, rgb(196 133 61 / 7%) 11rem 11.06rem, transparent 11.12rem 15rem, rgb(196 133 61 / 9%) 15rem 15.07rem, transparent 15.14rem 19rem, rgb(196 133 61 / 6%) 19rem 19.07rem, transparent 19.14rem 23rem, rgb(196 133 61 / 4%) 23rem 23.06rem, transparent 23.12rem),
-    radial-gradient(circle at 96% 8%, transparent 0 5rem, rgb(221 31 31 / 4%) 5rem 5.06rem, transparent 5.12rem 7rem, rgb(221 31 31 / 3%) 7rem 7.05rem, transparent 7.1rem),
-    radial-gradient(circle at 16% 28%, transparent 0 2.3rem, rgb(196 133 61 / 6%) 2.3rem 2.36rem, transparent 2.42rem 3.4rem, rgb(196 133 61 / 4%) 3.4rem 3.45rem, transparent 3.5rem);
+    url("/images/spice-sprig.svg"),
+    radial-gradient(ellipse at 85% 20%, rgb(221 160 90 / 13%), transparent 34%),
+    radial-gradient(ellipse at 15% 78%, rgb(221 31 31 / 3%), transparent 30%),
+    radial-gradient(circle, rgb(110 67 38 / 6%) 0.65px, transparent 0.85px);
+  background-size: 19rem auto, 100% 100%, 100% 100%, 34px 34px;
+  background-position: left -2rem bottom 15%, center, center, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+}
+
+@media (max-width: 767px) {
+  .spice-paper {
+    background-image:
+      url("/images/spice-sprig.svg"),
+      radial-gradient(ellipse at 12% 22%, rgb(221 160 90 / 11%), transparent 36%),
+      radial-gradient(ellipse at 87% 78%, rgb(221 31 31 / 2.5%), transparent 32%),
+      radial-gradient(circle, rgb(110 67 38 / 5%) 0.55px, transparent 0.8px);
+    background-size: 9rem auto, 100% 100%, 100% 100%, 36px 36px;
+    background-position: right -3rem top 17%, center, center, center;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  }
+
+  .spice-paper.spice-paper--lower-left {
+    background-image:
+      url("/images/spice-sprig.svg"),
+      radial-gradient(ellipse at 85% 22%, rgb(221 160 90 / 11%), transparent 36%),
+      radial-gradient(ellipse at 14% 78%, rgb(221 31 31 / 2.5%), transparent 32%),
+      radial-gradient(circle, rgb(110 67 38 / 5%) 0.55px, transparent 0.8px);
+    background-size: 9rem auto, 100% 100%, 100% 100%, 36px 36px;
+    background-position: left -3rem bottom 12%, center, center, center;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  }
 }
 
 :focus-visible {

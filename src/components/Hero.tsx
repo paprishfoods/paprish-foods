@@ -33,27 +33,6 @@ export default function Hero() {
 
             <div className="flex flex-col sm:flex-row gap-4 animate-fade-up delay-300">
               <a
-                href="#products"
-                className="inline-flex items-center justify-center gap-2 bg-crimson-700 text-white font-medium px-8 py-4 rounded-full hover:bg-crimson-800 transition-all duration-300 hover:shadow-xl hover:shadow-crimson-700/20 group"
-                aria-label="Explore Paprish Foods products"
-              >
-                Explore Products
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </a>
-              <a
                 href="#about"
                 className="inline-flex items-center justify-center gap-2 border border-charcoal/15 text-charcoal font-medium px-8 py-4 rounded-full hover:bg-white/60 hover:border-charcoal/30 transition-all duration-300"
                 aria-label="Learn about Paprish Foods story"
