@@ -188,10 +188,14 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
 
     // --- Outer container – always rendered with same padding ---
     return (
-        <section aria-label="Featured offers" className="spice-paper relative w-full overflow-hidden bg-cream pt-44 sm:pt-64 md:pt-72 lg:pt-88">
+        <section aria-label="Featured offers" className="spice-paper relative w-full overflow-hidden bg-cream pt-44 sm:pt-64 md:pt-72 lg:pt-80 xl:pt-88">
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 {renderContent()}
+                <a href="#products" aria-label="Explore Paprish Foods products" className="mx-auto mt-6 hidden min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-crimson-800 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-crimson-900 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 lg:flex">
+                    Explore Our Products
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                </a>
             </div>
         </section>
     );

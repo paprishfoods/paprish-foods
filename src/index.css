@@ -56,7 +56,8 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
-section[id], main[id] {
+section[id],
+main[id] {
   scroll-margin-top: 5.5rem;
 }
 
@@ -119,7 +120,12 @@ body {
   overflow-x: hidden;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   text-wrap: balance;
 }
 
@@ -420,4 +426,79 @@ h1, h2, h3, h4, h5, h6 {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #c4853d;
+}
+
+/* ============================================
+   BACKGROUND LAYER  (added last so it overrides earlier rules)
+   Background-only: same palette, no layout or colour-token changes.
+   ============================================ */
+
+:root {
+  /* Paper grain tinted with the existing brown (#6e4326), very low strength */
+  --paprish-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .43 0 0 0 0 .26 0 0 0 0 .15 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+}
+
+/* 1. Page surface: cream drifts gently toward parchment, then back */
+body {
+  background-color: #faf7f2;
+  background-image:
+    var(--paprish-grain),
+    linear-gradient(180deg, #faf7f2 0%, #f7f3eb 35%, #f3ede4 60%, #f7f3eb 85%, #faf7f2 100%);
+  background-size: 180px 180px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+
+/* 2. Section backdrops: drawn behind each section's content.
+      Uses ::before so existing background classes and .spice-paper keep working. */
+main>section:where(:not(.absolute, .fixed, .sticky)) {
+  position: relative;
+  isolation: isolate;
+}
+
+main>section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    var(--paprish-grain),
+    radial-gradient(ellipse 60% 55% at 12% 18%, rgb(221 160 90 / 12%), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 92% 85%, rgb(196 133 61 / 8%), transparent 70%);
+  background-size: 180px 180px, 100% 100%, 100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat;
+}
+
+/* Alternate the glow side so neighbouring sections read as separate bands */
+main>section:nth-of-type(even)::before {
+  background-image:
+    var(--paprish-grain),
+    radial-gradient(ellipse 60% 55% at 88% 20%, rgb(221 160 90 / 12%), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 8% 88%, rgb(196 133 61 / 8%), transparent 70%);
+}
+
+/* 3. Soft tonal edge at the top of each section instead of a hard cut */
+main>section+section::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(110 67 38 / 5%), transparent);
+}
+
+/* 4. Footer gets a quiet backdrop of its own */
+footer {
+  background-image:
+    var(--paprish-grain),
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgb(221 160 90 / 10%), transparent 70%);
+  background-size: 180px 180px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+
+@media (max-width: 767px) {
+  main>section::before {
+    background-size: 180px 180px, 140% 100%, 140% 100%;
+  }
 }

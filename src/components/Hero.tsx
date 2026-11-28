@@ -94,14 +94,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-
-      {/* Scroll indicator */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40 hover:opacity-70 transition-opacity" aria-hidden="true">
-        <span className="text-[0.6rem] tracking-[0.25em] uppercase text-charcoal font-medium">
-          Scroll
-        </span>
-        <div className="w-[1px] h-10 bg-gradient-to-b from-charcoal/40 to-transparent" />
-      </div>
     </section>
   );
 }
