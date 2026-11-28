@@ -30,9 +30,33 @@ export default function Navbar() {
           : "bg-transparent py-5 lg:py-8"
         }`}
     >
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between">
+      <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center px-6 lg:flex lg:justify-between lg:px-10">
+        {/* ─── Mobile Menu Toggle ─── */}
+        <button
+          className={`lg:hidden text-charcoal p-2 focus:outline-none transition-all duration-500 ${isScrolled ? "mt-0" : "-mt-4"
+            }`}
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {mobileMenuOpen ? (
+              <path d="M18 6L6 18M6 6l12 12" />
+            ) : (
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            )}
+          </svg>
+        </button>
+
         {/* ─── LOGO ─── */}
-        <a href="#home" className="flex items-center group">
+        <a href="#home" className="flex items-center justify-self-center group lg:justify-self-start">
           <img
             src="/images/logo.png"
             alt="Paprish Foods Logo"
@@ -46,7 +70,7 @@ export default function Navbar() {
         {/* ─── Mobile Offer ─── */}
         <button
           onClick={() => window.dispatchEvent(new CustomEvent("open-birthday-offer"))}
-          className={`lg:hidden ml-auto mr-2 flex items-center gap-1 text-[0.65rem] font-semibold px-2 py-1 rounded-md border border-crimson-700/60 text-crimson-700 ${isScrolled ? "mt-0" : "-mt-4"}`}
+          className={`lg:hidden justify-self-end flex items-center gap-1 text-[0.65rem] font-semibold px-2 py-1 rounded-md border border-crimson-700/60 text-crimson-700 ${isScrolled ? "mt-0" : "-mt-4"}`}
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
           Offer
@@ -78,29 +102,6 @@ export default function Navbar() {
           </button>
         </nav>
 
-        {/* ─── Mobile Menu Toggle ─── */}
-        <button
-          className={`lg:hidden text-charcoal p-2 focus:outline-none transition-all duration-500 ${isScrolled ? "mt-0" : "-mt-4"
-            }`}
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {mobileMenuOpen ? (
-              <path d="M18 6L6 18M6 6l12 12" />
-            ) : (
-              <path d="M4 6h16M4 12h16M4 18h16" />
-            )}
-          </svg>
-        </button>
       </div>
 
       {/* ─── Mobile Dropdown Menu ─── */}
