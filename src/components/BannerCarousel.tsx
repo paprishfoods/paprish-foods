@@ -103,7 +103,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                             <img
                                 src={src}
                                 alt={`Paprish Foods offer banner, slide ${index + 1}`}
-                                className="h-full w-full bg-paprish-50 object-cover object-top"
+                                className="h-full w-full bg-paprish-50 object-contain"
                                 loading={index === 0 ? "eager" : "lazy"}
                                 decoding="async"
                                 fetchPriority={index === 0 ? "high" : "auto"}
