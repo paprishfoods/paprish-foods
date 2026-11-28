@@ -193,7 +193,13 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                 src="/images/spice-sprig.svg"
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-10 top-[26%] w-44 opacity-80 sm:-right-16 sm:w-64 lg:-right-20 lg:top-[28%] lg:w-80"
+                className="pointer-events-none absolute -right-10 -top-6 w-44 opacity-70 sm:-right-16 sm:-top-8 sm:w-64 lg:-right-20 lg:-top-10 lg:w-80"
+            />
+            <img
+                src="/images/spice-sprig.svg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-10 bottom-[6%] w-40 opacity-70 sm:-left-16 sm:w-56 lg:-left-20 lg:bottom-[8%] lg:w-72"
             />
 
             <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 sm:px-6 lg:px-8">
