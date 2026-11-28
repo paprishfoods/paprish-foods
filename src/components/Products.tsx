@@ -83,7 +83,7 @@ export default function Products() {
   const hasMore = filtered.length > MOBILE_LIMIT;
 
   return (
-    <section id="products" tabIndex={-1} className="relative py-24 lg:py-32">
+    <section id="products" tabIndex={-1} className="leaf-ornament leaf-ornament--left-bottom relative py-24 lg:py-32">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <ScrollReveal>
@@ -129,8 +129,8 @@ export default function Products() {
         {loading && (
           <div aria-busy="true" aria-label="Loading products" className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl overflow-hidden border border-charcoal/5 animate-pulse">
-                <div className="aspect-[4/3] bg-paprish-100" />
+              <div key={i} className="overflow-hidden rounded-2xl border border-paprish-200/70 bg-[#fffdf9] animate-pulse">
+                <div className="aspect-square bg-paprish-100/70" />
                 <div className="p-5 space-y-3">
                   <div className="h-4 bg-paprish-100 rounded w-3/4" />
                   <div className="h-3 bg-paprish-100 rounded w-full" />
@@ -164,15 +164,18 @@ export default function Products() {
                       delay={i * 60}
                       className={`${!showAll && i >= MOBILE_LIMIT ? "hidden sm:block" : ""}`}
                     >
-                      <div
-                        className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-charcoal/5 bg-white transition-shadow duration-200 hover:shadow-lg sm:rounded-2xl"
-                      >
+                      <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-paprish-200/70 bg-[#fffdf9] shadow-[0_4px_18px_rgba(72,48,25,0.045)] transition-all duration-300 hover:-translate-y-1 hover:border-paprish-300 hover:shadow-[0_16px_32px_rgba(72,48,25,0.11)] sm:rounded-[1.5rem]">
                         {/* Image */}
-                        <div className="aspect-[4/3] overflow-hidden bg-paprish-100/50 shrink-0 relative">
+                        <div className="relative aspect-square shrink-0 overflow-hidden border-b border-paprish-200/50 bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.96),rgba(250,241,224,0.72)_70%)]">
+                          {product.featured && (
+                            <span className="absolute left-3 top-3 z-[2] rounded-full border border-paprish-200/70 bg-white/90 px-2.5 py-1 text-[0.58rem] font-semibold uppercase tracking-[0.13em] text-paprish-800 shadow-sm backdrop-blur-sm sm:left-4 sm:top-4">
+                              Bestseller
+                            </span>
+                          )}
                           <img
                             src={product.image_url || PLACEHOLDER}
                             alt={product.name}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            className="h-full w-full object-cover object-center scale-[0.9] transition-transform duration-500 group-hover:scale-[0.94]"
                             width="400"
                             height="300"
                             loading="lazy"
@@ -181,17 +184,13 @@ export default function Products() {
                         </div>
 
                         {/* Content */}
-                        <div className="p-3 sm:p-5 flex flex-col flex-1">
-                          {product.featured && (
-                            <div className="product-card-ribbon">Bestseller</div>
-                          )}
-
-                          <h3 className="mb-1 line-clamp-2 font-serif text-sm font-semibold leading-snug text-charcoal sm:text-base">
+                        <div className="flex flex-1 flex-col p-3.5 sm:p-5">
+                          <h3 className="mb-1.5 line-clamp-2 font-serif text-[0.95rem] font-semibold leading-snug text-charcoal sm:text-lg">
                             {product.name}
                           </h3>
                           {product.description && (
                             <>
-                              <p className={`mb-1 text-xs leading-relaxed text-charcoal-muted/75 sm:text-sm ${expandedDescriptionId === product.id ? "" : "line-clamp-2"}`}>
+                              <p className={`mb-1 text-xs leading-relaxed text-charcoal-muted/70 sm:text-sm ${expandedDescriptionId === product.id ? "" : "line-clamp-2"}`}>
                                 {product.description}
                               </p>
                               {product.description.trim().length > 110 && (
@@ -210,13 +209,12 @@ export default function Products() {
                             </>
                           )}
 
-                          {/* Moved mt-auto here to push both price and button to the exact bottom */}
-                          <div className="pt-2 sm:pt-3 border-t border-charcoal/5 flex items-center justify-between mt-auto mb-2 sm:mb-0">
-                            <span className="mr-1 truncate font-sans text-xs font-bold tracking-wide text-crimson-700">
+                          <div className="mt-auto mb-3 flex items-center justify-between border-t border-paprish-200/60 pt-3">
+                            <span className="mr-1 truncate font-sans text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-paprish-700">
                               {product.weight}
                             </span>
                             {product.price && (
-                                <span className="shrink-0 font-sans text-sm font-bold text-charcoal sm:text-base">
+                                <span className="shrink-0 font-sans text-base font-semibold tracking-tight text-charcoal sm:text-lg">
                                 ₹{product.price}
                               </span>
                             )}
@@ -225,9 +223,13 @@ export default function Products() {
                           <button
                             type="button"
                             onClick={(e) => handleAddToCart(product, e)}
-                            className={`min-h-11 w-full rounded-lg py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 ${addedProductId === product.id ? "bg-paprish-800" : "bg-crimson-700 hover:bg-crimson-800"}`}
+                            className={`flex min-h-10 w-full items-center justify-center gap-2 rounded-full border py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 sm:text-sm ${addedProductId === product.id ? "border-paprish-800 bg-paprish-800 text-white" : "border-paprish-300 bg-paprish-50 text-crimson-800 hover:border-crimson-700 hover:bg-crimson-700 hover:text-white"}`}
                           >
-                            {addedProductId === product.id ? "Added to cart" : "Add to cart"}
+                            {addedProductId === product.id ? (
+                              <><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>Added to cart</>
+                            ) : (
+                              <><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add to cart</>
+                            )}
                           </button>
                         </div>
                       </div>

@@ -61,6 +61,28 @@ main[id] {
   scroll-margin-top: 5.5rem;
 }
 
+.leaf-ornament {
+  background-image: url("/images/spice-sprig.svg");
+  background-size: 15rem auto;
+  background-position: right -1.5rem top 18%;
+  background-repeat: no-repeat;
+}
+
+.leaf-ornament--left-top { background-position: left -1.5rem top 18%; }
+.leaf-ornament--left-bottom { background-position: left -1.5rem bottom 12%; }
+.leaf-ornament--right-bottom { background-position: right -1.5rem bottom 12%; }
+
+@media (max-width: 767px) {
+  .leaf-ornament {
+    background-size: 7.5rem auto;
+    background-position: right -1.5rem top 12%;
+  }
+
+  .leaf-ornament--left-top { background-position: left -1.5rem top 12%; }
+  .leaf-ornament--left-bottom { background-position: left -1.5rem bottom 8%; }
+  .leaf-ornament--right-bottom { background-position: right -1.5rem bottom 8%; }
+}
+
 /* Parchment wash with a hand-drawn spice sprig for a clear, brand-specific backdrop. */
 .spice-paper {
   background-color: #faf7f2;
@@ -378,34 +400,6 @@ h6 {
 .hover-lift:hover {
   transform: translateY(-4px);
   box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.12);
-}
-
-/* ============================================
-   PRODUCT CARD SPECIFIC
-   ============================================ */
-
-.product-card-ribbon {
-  align-self: flex-start;
-  background: #b11c1c;
-  color: white;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  text-transform: uppercase;
-  padding: 5px 7px;
-  border-radius: 999px;
-  margin-bottom: 8px;
-  max-width: 100%;
-  white-space: nowrap;
-}
-
-@media (min-width: 640px) {
-  .product-card-ribbon {
-    font-size: 0.68rem;
-    padding: 6px 10px;
-    margin-bottom: 10px;
-  }
 }
 
 /* ============================================

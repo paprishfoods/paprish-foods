@@ -4,8 +4,9 @@ export default function Footer() {
   return (
     <footer className="bg-charcoal text-white relative overflow-hidden" role="contentinfo" aria-label="Paprish Foods footer">
       <div className="h-[1px] bg-gradient-to-r from-transparent via-crimson-700/40 to-transparent" aria-hidden="true" />
+      <img src="/images/spice-sprig.svg" alt="" aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 z-0 w-40 opacity-[0.12] brightness-0 invert sm:w-56 lg:w-64" />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-20">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-20">
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-14">
           <div className="lg:col-span-2">
             {/* ─── MASSIVE FOOTER LOGO ─── */}

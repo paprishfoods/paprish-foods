@@ -66,7 +66,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
         if (loading) {
             // Skeleton placeholder – matches the banner dimensions
             return (
-                <div className="relative aspect-[2/1] w-full overflow-hidden rounded-[1.5rem] bg-gray-200 shadow-xl shadow-charcoal/10 ring-1 ring-inset ring-paprish-200/50 lg:aspect-[2/1]">
+                <div className="relative aspect-video w-full overflow-hidden rounded-[1.5rem] bg-gray-200 shadow-xl shadow-charcoal/10 ring-1 ring-inset ring-paprish-200/50">
                     <div className="w-full h-full bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 animate-pulse" />
                 </div>
             );
@@ -75,7 +75,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
         if (!images || images.length === 0) {
             // No banners – show a subtle placeholder (still occupies space)
             return (
-                <div className="relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-cream via-white to-paprish-100 shadow-xl shadow-charcoal/10 ring-1 ring-inset ring-paprish-200/50 lg:aspect-[2/1]">
+                <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-cream via-white to-paprish-100 shadow-xl shadow-charcoal/10 ring-1 ring-inset ring-paprish-200/50">
                     <span className="rounded-full border border-paprish-200/70 bg-white/80 px-5 py-2 text-paprish-700 font-serif text-sm shadow-sm">Paprish Foods · Made with care</span>
                 </div>
             );
@@ -85,7 +85,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
         return (
             <div className="w-full">
             <div
-                className="group relative aspect-[2/1] w-full select-none overflow-hidden rounded-[1.5rem] bg-paprish-50 shadow-[0_22px_55px_rgba(45,33,22,0.14)] ring-1 ring-inset ring-white/50 lg:aspect-[2/1]"
+                className="group relative aspect-video w-full select-none overflow-hidden rounded-[1.5rem] bg-paprish-50 shadow-[0_22px_55px_rgba(45,33,22,0.14)] ring-1 ring-inset ring-white/50"
                 onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
@@ -103,7 +103,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                             <img
                                 src={src}
                                 alt={`Paprish Foods offer banner, slide ${index + 1}`}
-                                className="h-full w-full bg-paprish-50 object-cover object-[65%_top] scale-[1.04]"
+                                className="h-full w-full bg-paprish-50 object-cover object-center"
                                 loading={index === 0 ? "eager" : "lazy"}
                                 decoding="async"
                                 fetchPriority={index === 0 ? "high" : "auto"}
@@ -178,9 +178,11 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                     </button>
                 </div>
             )}
-            <a href="#products" aria-label="Explore Paprish Foods products" className="mx-auto mt-8 flex min-h-10 w-fit items-center justify-center gap-2 rounded-full bg-crimson-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-crimson-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 sm:hidden">
+            <a href="#products" aria-label="Explore Paprish Foods products" className="group mx-auto mt-8 flex min-h-11 w-fit items-center justify-center gap-3 rounded-full border border-paprish-200 bg-white/90 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-charcoal shadow-sm transition-all hover:border-paprish-400 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 sm:hidden">
                 Explore Products
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-crimson-700 text-white transition-transform group-hover:translate-x-0.5 group-hover:bg-crimson-800">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                </span>
             </a>
             </div>
         );
@@ -188,7 +190,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
 
     // --- Outer container – always rendered with same padding ---
     return (
-        <section aria-label="Featured offers" className="relative flex min-h-[100svh] w-full flex-col overflow-hidden pb-14 pt-36 sm:pb-16 sm:pt-52 lg:pb-20 lg:pt-68 xl:pt-76">
+        <section aria-label="Featured offers" className="relative flex min-h-[100svh] w-full flex-col overflow-hidden pb-14 pt-32 sm:pb-16 sm:pt-48 lg:pb-20 lg:pt-64 xl:pt-72">
             <img
                 src="/images/spice-sprig.svg"
                 alt=""
@@ -204,9 +206,11 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
 
             <div className="relative z-10 mx-auto flex w-full max-w-[88rem] flex-1 flex-col justify-center px-4 sm:px-6 lg:px-8">
                 {renderContent()}
-                <a href="#products" aria-label="Explore Paprish Foods products" className="group mx-auto mt-8 hidden min-h-14 w-fit items-center justify-center gap-3 rounded-full bg-crimson-700 px-10 py-4 text-base font-semibold text-white shadow-lg shadow-crimson-700/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-crimson-800 hover:shadow-xl hover:shadow-crimson-700/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 lg:flex">
+                <a href="#products" aria-label="Explore Paprish Foods products" className="group mx-auto mt-8 hidden min-h-14 w-fit items-center justify-center gap-4 rounded-full border border-paprish-200 bg-white/90 py-2 pl-7 pr-2 text-base font-semibold text-charcoal shadow-md shadow-charcoal/5 transition-all duration-300 hover:-translate-y-0.5 hover:border-paprish-400 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 lg:flex">
                     Explore Our Products
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-crimson-700 text-white transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-crimson-800">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                    </span>
                 </a>
             </div>
         </section>
