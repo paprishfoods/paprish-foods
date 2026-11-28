@@ -66,7 +66,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
         if (loading) {
             // Skeleton placeholder – matches the banner dimensions
             return (
-                <div className="relative aspect-[1.7/1] w-full overflow-hidden rounded-[1.5rem] bg-gray-200 shadow-xl shadow-charcoal/10 ring-1 ring-inset ring-paprish-200/50 lg:aspect-[2/1]">
+                <div className="relative aspect-[1.65/1] w-full overflow-hidden rounded-[1.5rem] bg-gray-200 shadow-xl shadow-charcoal/10 ring-1 ring-inset ring-paprish-200/50 lg:aspect-[1.95/1]">
                     <div className="w-full h-full bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 animate-pulse" />
                 </div>
             );
@@ -75,7 +75,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
         if (!images || images.length === 0) {
             // No banners – show a subtle placeholder (still occupies space)
             return (
-                <div className="relative flex aspect-[1.7/1] w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-cream via-white to-paprish-100 shadow-xl shadow-charcoal/10 ring-1 ring-inset ring-paprish-200/50 lg:aspect-[2/1]">
+                <div className="relative flex aspect-[1.65/1] w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-cream via-white to-paprish-100 shadow-xl shadow-charcoal/10 ring-1 ring-inset ring-paprish-200/50 lg:aspect-[1.95/1]">
                     <span className="rounded-full border border-paprish-200/70 bg-white/80 px-5 py-2 text-paprish-700 font-serif text-sm shadow-sm">Paprish Foods · Made with care</span>
                 </div>
             );
@@ -85,7 +85,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
         return (
             <div className="w-full">
             <div
-                className="group relative aspect-[1.7/1] w-full select-none overflow-hidden rounded-[1.5rem] bg-paprish-50 shadow-[0_22px_55px_rgba(45,33,22,0.14)] ring-1 ring-inset ring-white/50 lg:aspect-[2/1]"
+                className="group relative aspect-[1.65/1] w-full select-none overflow-hidden rounded-[1.5rem] bg-paprish-50 shadow-[0_22px_55px_rgba(45,33,22,0.14)] ring-1 ring-inset ring-white/50 lg:aspect-[1.95/1]"
                 onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
@@ -202,7 +202,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                 className="pointer-events-none absolute left-0 bottom-[8%] w-40 opacity-70 sm:left-4 sm:w-56 lg:left-8 lg:bottom-[10%] lg:w-72"
             />
 
-            <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 sm:px-6 lg:px-8">
+            <div className="relative z-10 mx-auto flex w-full max-w-[88rem] flex-1 flex-col justify-center px-4 sm:px-6 lg:px-8">
                 {renderContent()}
                 <a href="#products" aria-label="Explore Paprish Foods products" className="group mx-auto mt-8 hidden min-h-14 w-fit items-center justify-center gap-3 rounded-full bg-crimson-700 px-10 py-4 text-base font-semibold text-white shadow-lg shadow-crimson-700/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-crimson-800 hover:shadow-xl hover:shadow-crimson-700/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 lg:flex">
                     Explore Our Products
