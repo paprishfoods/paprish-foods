@@ -11,7 +11,7 @@ import CartDrawer from "./components/CartDrawer";
 import { CartProvider, useCart } from "./context/CartContext";
 import BannerCarousel from "./components/BannerCarousel";
 import BirthdayOffer from "./components/BirthdayOffer";
-import SprigCreeper from "./components/SprigCreeper";
+import Creeper from "./components/Creeper";
 import { supabase } from "@/lib/supabase";
 
 type Banner = {
@@ -89,7 +89,7 @@ export default function App() {
       <a href="#main-content" className="sr-only z-[100] rounded-lg bg-white px-4 py-3 text-charcoal focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-crimson-700">Skip to content</a>
       <Navbar />
       <main id="main-content" tabIndex={-1} className="spice-paper relative isolate">
-        <SprigCreeper />
+        <Creeper />
         {/* Always render the banner component – it handles loading, empty, and carousel states */}
         <BannerCarousel images={bannerImages} loading={loading} />
         <Hero />

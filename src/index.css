@@ -61,16 +61,17 @@ main[id] {
   scroll-margin-top: 5.5rem;
 }
 
-/* Parchment wash with a subtle dot grain; the sprig creeper is layered separately. */
+/* Parchment wash with a hand-drawn spice sprig for a clear, brand-specific backdrop. */
 .spice-paper {
   background-color: #faf7f2;
   background-image:
+    url("/images/spice-sprig.svg"),
     radial-gradient(ellipse at 14% 22%, rgb(221 160 90 / 13%), transparent 34%),
     radial-gradient(ellipse at 87% 78%, rgb(221 31 31 / 3%), transparent 30%),
     radial-gradient(circle, rgb(110 67 38 / 6%) 0.65px, transparent 0.85px);
-  background-size: 100% 100%, 100% 100%, 34px 34px;
-  background-position: center, center, center;
-  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 19rem auto, 100% 100%, 100% 100%, 34px 34px;
+  background-position: right -2rem top 23%, center, center, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
 }
 
 .spice-paper--lower-left {
@@ -87,12 +88,13 @@ main[id] {
 @media (max-width: 767px) {
   .spice-paper {
     background-image:
+      url("/images/spice-sprig.svg"),
       radial-gradient(ellipse at 12% 22%, rgb(221 160 90 / 11%), transparent 36%),
       radial-gradient(ellipse at 87% 78%, rgb(221 31 31 / 2.5%), transparent 32%),
       radial-gradient(circle, rgb(110 67 38 / 5%) 0.55px, transparent 0.8px);
-    background-size: 100% 100%, 100% 100%, 36px 36px;
-    background-position: center, center, center;
-    background-repeat: no-repeat, no-repeat, repeat;
+    background-size: 9rem auto, 100% 100%, 100% 100%, 36px 36px;
+    background-position: right -3rem top 17%, center, center, center;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat;
   }
 
   .spice-paper.spice-paper--lower-left {
