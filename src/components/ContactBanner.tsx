@@ -2,7 +2,7 @@ import ScrollReveal from "./ScrollReveal";
 
 export default function ContactBanner() {
   return (
-    <section id="contact" className="py-24 lg:py-32 bg-parchment relative overflow-hidden">
+    <section id="contact" className="spice-paper py-24 lg:py-32 bg-parchment relative overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute top-0 right-0 w-80 h-80 bg-paprish-200/30 rounded-full translate-x-1/3 -translate-y-1/3 blur-3xl" />
       <div className="absolute bottom-0 left-0 w-64 h-64 bg-paprish-100/40 rounded-full -translate-x-1/3 translate-y-1/3 blur-3xl" />

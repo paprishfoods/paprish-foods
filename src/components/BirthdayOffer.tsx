@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, type FormEvent } from "react";
+import { useState, useMemo, useEffect, useRef, type FormEvent } from "react";
 import Select from "react-select";
 import { useCart } from "@/context/CartContext";
 import { INDIA_LOCATIONS } from "@/data/indiaLocations";
@@ -68,6 +68,9 @@ export default function BirthdayOffer() {
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const modalRef = useRef<HTMLElement | null>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const skipFocusRestore = useRef(false);
 
   const uniqueCount = items.length;
   const eligible = uniqueCount >= MIN_ITEMS;
@@ -93,9 +96,50 @@ export default function BirthdayOffer() {
     return () => window.removeEventListener("open-birthday-offer", handleExternalOpen);
   }, [eligible]);
 
+  useEffect(() => {
+    if (stage === "closed") {
+      if (!skipFocusRestore.current) previousFocus.current?.focus();
+      skipFocusRestore.current = false;
+      return;
+    }
+    previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const frame = window.requestAnimationFrame(() => {
+      modalRef.current?.querySelector<HTMLElement>("button, input, textarea, [tabindex]:not([tabindex='-1'])")?.focus();
+    });
+    function keepFocusInModal(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setStage("closed");
+        return;
+      }
+      if (event.key !== "Tab" || !modalRef.current) return;
+      const controls = Array.from(modalRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"))
+        .filter((element) => element.getClientRects().length > 0);
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !modalRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !modalRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+    document.addEventListener("keydown", keepFocusInModal);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", keepFocusInModal);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [stage]);
+
   function goToProducts() {
+    skipFocusRestore.current = true;
     setStage("closed");
-    document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+    const products = document.getElementById("products");
+    products?.scrollIntoView({ behavior: "smooth" });
+    window.setTimeout(() => products?.focus({ preventScroll: true }), 0);
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -187,48 +231,62 @@ export default function BirthdayOffer() {
 
   return (
     <>
-      {/* Floating Claim button — stays at the bottom, greyed out until 3+ products selected */}
-      <button
-        onClick={openOffer}
-        className={`fixed bottom-6 left-6 z-30 flex items-center gap-2 pl-3 pr-4 py-3 rounded-full shadow-xl transition-all duration-300 font-semibold text-sm ${eligible
-          ? "bg-crimson-700 text-white shadow-crimson-700/30 hover:bg-crimson-800 hover:scale-105"
-          : "bg-gray-200 text-gray-500 shadow-gray-300/40"
-          }`}
-      >
-        <span className="text-lg leading-none">🎂</span>
-        <span>Claim Offer</span>
-        <span
-          className={`ml-1 text-[0.65rem] font-bold px-2 py-0.5 rounded-full ${eligible ? "bg-white/20" : "bg-gray-300 text-gray-600"
-            }`}
+      {uniqueCount > 0 && (
+        <button
+          type="button"
+          onClick={openOffer}
+          aria-label={`Birthday offer: ${Math.min(uniqueCount, MIN_ITEMS)} of ${MIN_ITEMS} products selected`}
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-30 flex h-14 w-14 items-center justify-center rounded-full border border-white/80 bg-white text-crimson-700 shadow-lg shadow-charcoal/15 transition-colors hover:bg-paprish-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 sm:bottom-6 sm:left-6"
         >
-          {Math.min(uniqueCount, MIN_ITEMS)}/{MIN_ITEMS}
-        </span>
-      </button>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 13v7H4v-7M2 7h20v6H2zM12 7v13" />
+            <path d="M12 7H7.5a2.5 2.5 0 1 1 2.36-3.33C10.61 5.25 12 7 12 7ZM12 7h4.5a2.5 2.5 0 1 0-2.36-3.33C13.39 5.25 12 7 12 7Z" />
+          </svg>
+          <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-crimson-700 px-1 text-[0.65rem] font-bold text-white">{Math.min(uniqueCount, MIN_ITEMS)}/{MIN_ITEMS}</span>
+        </button>
+      )}
 
       {/* Greeting popup */}
       {stage === "greeting" && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-charcoal/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-md p-8 shadow-2xl relative text-center">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-charcoal/55 p-4 backdrop-blur-sm animate-fade-in">
+          <div ref={(element) => { modalRef.current = element; }} role="dialog" aria-modal="true" aria-labelledby="birthday-greeting-title" className="relative w-full max-w-[440px] rounded-[1.75rem] border border-paprish-200/70 bg-white px-6 pb-6 pt-8 text-center shadow-[0_24px_80px_rgba(30,30,30,0.2)] sm:px-10 sm:pb-9 sm:pt-10">
             <button
               onClick={() => setStage("closed")}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-charcoal hover:bg-gray-200"
+              aria-label="Close birthday offer"
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-charcoal-muted/55 transition-colors hover:bg-cream hover:text-charcoal"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             </button>
-            <div className="text-5xl mb-4">🎉🎂🎉</div>
-            <h2 className="font-serif text-2xl font-bold text-charcoal mb-2">Birthday Wishes from Paprish!</h2>
-            <p className="text-charcoal-muted/70 text-sm leading-relaxed mb-6">
-              To celebrate your special day with you, we'd love to send you a little treat. Select at least{" "}
-              <span className="font-semibold text-crimson-700">{MIN_ITEMS} products</span> from our range to claim
-              your birthday gift.
+            <div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-paprish-50 text-paprish-800">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 13v7H4v-7M2 7h20v6H2zM12 7v13" />
+                <path d="M12 7H7.5a2.5 2.5 0 1 1 2.36-3.33C10.61 5.25 12 7 12 7ZM12 7h4.5a2.5 2.5 0 1 0-2.36-3.33C13.39 5.25 12 7 12 7Z" />
+              </svg>
+            </div>
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.17em] text-paprish-700">A little something for your day</p>
+            <h2 id="birthday-greeting-title" className="normal-case mt-3 font-serif text-2xl font-semibold leading-tight tracking-tight text-charcoal sm:text-[1.8rem]">Celebrate with a birthday treat</h2>
+            <p className="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-charcoal-muted/65">
+              Pick at least <span className="font-semibold text-paprish-800">{MIN_ITEMS} products</span> from our range to get started with your special birthday offer.
             </p>
+
+            <div className="mt-7 text-left">
+              <div className="mb-2 flex items-center justify-between text-[0.7rem]">
+                <span className="font-medium text-charcoal-muted/65">Your selection</span>
+                <span className="font-semibold tabular-nums text-charcoal">{Math.min(uniqueCount, MIN_ITEMS)} of {MIN_ITEMS} products</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-paprish-100" aria-label={`${Math.min(uniqueCount, MIN_ITEMS)} of ${MIN_ITEMS} products selected`}>
+                <div className="h-full rounded-full bg-paprish-600 transition-[width] duration-300" style={{ width: `${Math.min(uniqueCount / MIN_ITEMS, 1) * 100}%` }} />
+              </div>
+            </div>
+
             <button
               onClick={goToProducts}
-              className="w-full bg-crimson-700 hover:bg-crimson-800 text-white font-semibold py-4 rounded-xl transition-all shadow-lg shadow-crimson-700/20"
+              className="group mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-charcoal px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-paprish-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paprish-700"
             >
-              Browse Products
+              Browse products
+              <svg className="h-4 w-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>
         </div>
@@ -238,12 +296,16 @@ export default function BirthdayOffer() {
       {stage === "form" && (
         <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-charcoal/70 backdrop-blur-sm animate-fade-in">
           <form
+            ref={(element) => { modalRef.current = element; }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="birthday-claim-title"
             onSubmit={handleSubmit}
-            className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-hidden shadow-2xl flex flex-col"
+            className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
           >
             <div className="px-6 py-5 border-b border-charcoal/5 flex items-center justify-between shrink-0">
               <div>
-                <h2 className="font-serif text-xl font-bold text-charcoal">🎂 Claim Your Birthday Offer</h2>
+                <h2 id="birthday-claim-title" className="font-serif text-xl font-bold text-charcoal">🎂 Claim Your Birthday Offer</h2>
                 <p className="text-xs text-charcoal-muted/50 mt-0.5">{uniqueCount} products selected</p>
               </div>
               <button
@@ -273,8 +335,10 @@ export default function BirthdayOffer() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-charcoal mb-1.5">Full Name</label>
+                  <label htmlFor="birthday-name" className="block text-xs font-semibold text-charcoal mb-1.5">Full Name</label>
                   <input
+                    id="birthday-name"
+                    autoComplete="name"
                     required
                     type="text"
                     value={details.name}
@@ -284,8 +348,10 @@ export default function BirthdayOffer() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-charcoal mb-1.5">Phone Number</label>
+                  <label htmlFor="birthday-phone" className="block text-xs font-semibold text-charcoal mb-1.5">Phone Number</label>
                   <input
+                    id="birthday-phone"
+                    autoComplete="tel"
                     required
                     type="tel"
                     inputMode="tel"
@@ -297,8 +363,10 @@ export default function BirthdayOffer() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-charcoal mb-1.5">Detailed Address</label>
+                  <label htmlFor="birthday-address" className="block text-xs font-semibold text-charcoal mb-1.5">Detailed Address</label>
                   <textarea
+                    id="birthday-address"
+                    autoComplete="street-address"
                     required
                     rows={2}
                     value={details.address}
@@ -311,8 +379,9 @@ export default function BirthdayOffer() {
                 {!manualLocation ? (
                   <div className="grid grid-cols-1 gap-4">
                     <div className="relative z-30">
-                      <label className="block text-xs font-semibold text-charcoal mb-1.5">State</label>
+                      <label htmlFor="birthday-state" className="block text-xs font-semibold text-charcoal mb-1.5">State</label>
                       <Select
+                        inputId="birthday-state"
                         options={stateOptions}
                         value={stateOptions.find((o) => o.value === details.state) || null}
                         onChange={(opt) => { update("state", opt ? opt.value : ""); update("district", ""); }}
@@ -322,8 +391,9 @@ export default function BirthdayOffer() {
                       />
                     </div>
                     <div className="relative z-20">
-                      <label className="block text-xs font-semibold text-charcoal mb-1.5">District</label>
+                      <label htmlFor="birthday-district" className="block text-xs font-semibold text-charcoal mb-1.5">District</label>
                       <Select
+                        inputId="birthday-district"
                         options={districtOptions}
                         value={districtOptions.find((o) => o.value === details.district) || null}
                         onChange={(opt) => update("district", opt ? opt.value : "")}
@@ -344,8 +414,9 @@ export default function BirthdayOffer() {
                 ) : (
                   <div className="grid grid-cols-1 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-charcoal mb-1.5">State (type manually)</label>
+                      <label htmlFor="birthday-manual-state" className="block text-xs font-semibold text-charcoal mb-1.5">State (type manually)</label>
                       <input
+                        id="birthday-manual-state"
                         required
                         type="text"
                         value={details.state}
@@ -354,8 +425,9 @@ export default function BirthdayOffer() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-charcoal mb-1.5">District (type manually)</label>
+                      <label htmlFor="birthday-manual-district" className="block text-xs font-semibold text-charcoal mb-1.5">District (type manually)</label>
                       <input
+                        id="birthday-manual-district"
                         required
                         type="text"
                         value={details.district}
@@ -375,8 +447,10 @@ export default function BirthdayOffer() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1.5">Pincode</label>
+                    <label htmlFor="birthday-pincode" className="block text-xs font-semibold text-charcoal mb-1.5">Pincode</label>
                     <input
+                      id="birthday-pincode"
+                      autoComplete="postal-code"
                       required
                       type="text"
                       inputMode="numeric"
@@ -388,8 +462,10 @@ export default function BirthdayOffer() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1.5">Alternate Mobile</label>
+                    <label htmlFor="birthday-alternate-mobile" className="block text-xs font-semibold text-charcoal mb-1.5">Alternate Mobile</label>
                     <input
+                      id="birthday-alternate-mobile"
+                      autoComplete="tel"
                       type="tel"
                       inputMode="tel"
                       value={details.alternateMobile}
@@ -401,8 +477,9 @@ export default function BirthdayOffer() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-charcoal mb-1.5">Date of Birth</label>
+                  <label htmlFor="birthday-dob" className="block text-xs font-semibold text-charcoal mb-1.5">Date of Birth</label>
                   <input
+                    id="birthday-dob"
                     required
                     type="date"
                     value={details.dob}
@@ -420,10 +497,11 @@ export default function BirthdayOffer() {
 
                 {isBirthdayToday && (
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1.5">
+                    <label htmlFor="birthday-proof" className="block text-xs font-semibold text-charcoal mb-1.5">
                       🎉 It's your birthday today! Upload a proof of ID for verification
                     </label>
                     <input
+                      id="birthday-proof"
                       required
                       type="file"
                       accept="image/*"
@@ -438,7 +516,7 @@ export default function BirthdayOffer() {
               </div>
 
               {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl p-3">{error}</div>
+                <div role="alert" aria-live="assertive" className="bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl p-3">{error}</div>
               )}
             </div>
 
@@ -446,9 +524,9 @@ export default function BirthdayOffer() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-crimson-700 hover:bg-crimson-800 disabled:opacity-60 text-white font-semibold py-4 rounded-xl transition-all shadow-lg shadow-crimson-700/20"
+                className="min-h-12 w-full rounded-xl bg-crimson-700 py-4 font-semibold text-white shadow-lg shadow-crimson-700/20 transition-colors hover:bg-crimson-800 disabled:cursor-wait disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700"
               >
-                {submitting ? "Submitting..." : "Claim My Birthday Offer"}
+                {submitting ? "Submitting…" : "Claim my birthday offer"}
               </button>
             </div>
           </form>
@@ -458,9 +536,9 @@ export default function BirthdayOffer() {
       {/* Success */}
       {stage === "success" && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-charcoal/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-md p-8 shadow-2xl relative text-center">
+          <div ref={(element) => { modalRef.current = element; }} role="dialog" aria-modal="true" aria-labelledby="birthday-success-title" className="bg-white rounded-3xl w-full max-w-md p-8 shadow-2xl relative text-center">
             <div className="text-5xl mb-4">🎁</div>
-            <h2 className="font-serif text-2xl font-bold text-charcoal mb-2">Offer Claimed!</h2>
+            <h2 id="birthday-success-title" className="font-serif text-2xl font-bold text-charcoal mb-2">Offer Claimed!</h2>
             <p className="text-charcoal-muted/70 text-sm leading-relaxed mb-6">
               Happy Birthday once again! Our team has received your order and proof for verification and will
               confirm with you shortly on WhatsApp.

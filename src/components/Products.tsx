@@ -1,8 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import ScrollReveal from "./ScrollReveal";
 import { supabase } from "@/lib/supabase";
-import type { Product } from "@/types/product";
-import { CATEGORIES } from "@/types/product";
+import { CATEGORIES, normalizeProductCategory, type Product } from "@/types/product";
 import { useCart } from "@/context/CartContext";
 
 const PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect fill='%23f2dbb8' width='400' height='300'/%3E%3Ctext fill='%23c4853d' font-family='serif' font-size='18' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3ENo Image%3C/text%3E%3C/svg%3E";
@@ -12,33 +11,69 @@ const allCategories = [{ id: "all", label: "All Products" }, ...CATEGORIES];
 export default function Products() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [activeCategory, setActiveCategory] = useState("all");
   const [showAll, setShowAll] = useState(false);
+  const [expandedDescriptionId, setExpandedDescriptionId] = useState<string | null>(null);
   const { addToCart } = useCart();
 
   // Toast state and handler
   const [toast, setToast] = useState<string | null>(null);
+  const [addedProductId, setAddedProductId] = useState<string | null>(null);
+  const toastTimer = useRef<number | null>(null);
   function handleAddToCart(product: Product, e: React.MouseEvent) {
     e.stopPropagation();
     addToCart(product);
-    setToast(`${product.name} added to cart!`);
-    setTimeout(() => setToast(null), 3000);
+    setToast(`${product.name} added to your cart.`);
+    setAddedProductId(product.id);
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => {
+      setToast(null);
+      setAddedProductId(null);
+    }, 1800);
   }
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchProducts() {
       const { data, error } = await supabase
         .from("products")
         .select("*")
         .order("display_order", { ascending: true });
 
-      if (!error && data) {
-        setProducts(data as Product[]);
+      if (cancelled) return;
+      if (error) {
+        setLoadError(true);
+      } else if (data) {
+        setProducts((data as Product[]).map(normalizeProductCategory));
       }
       setLoading(false);
     }
-    fetchProducts();
+    fetchProducts().catch(() => {
+      if (!cancelled) {
+        setLoadError(true);
+        setLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+      if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    };
   }, []);
+
+  async function retryLoad() {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const { data, error } = await supabase.from("products").select("*").order("display_order", { ascending: true });
+      if (error || !data) setLoadError(true);
+      else setProducts((data as Product[]).map(normalizeProductCategory));
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const filtered = activeCategory === "all"
     ? products
@@ -48,8 +83,8 @@ export default function Products() {
   const hasMore = filtered.length > MOBILE_LIMIT;
 
   return (
-    <section id="products" className="py-24 lg:py-32 bg-parchment relative">
-      <div className="max-w-7xl mx-auto px-6 lg:px-10">
+    <section id="products" tabIndex={-1} className="spice-paper py-24 lg:py-32 bg-parchment relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <ScrollReveal>
           <div className="text-center mb-16 lg:mb-20">
@@ -72,12 +107,14 @@ export default function Products() {
 
         {/* Category Filter - UPDATED TO HORIZONTAL SCROLL */}
         <ScrollReveal>
-          <div className="flex overflow-x-auto flex-nowrap items-center justify-start lg:justify-center gap-3 mb-14 pb-4 -mx-6 px-6 lg:mx-0 lg:px-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div role="group" aria-label="Filter products by category" className="flex overflow-x-auto flex-nowrap items-center justify-start lg:justify-center gap-3 mb-10 sm:mb-14 pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {allCategories.map((cat) => (
               <button
                 key={cat.id}
+                type="button"
+                aria-pressed={activeCategory === cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`shrink-0 whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${activeCategory === cat.id
+                className={`min-h-11 shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 ${activeCategory === cat.id
                     ? "bg-crimson-700 text-white shadow-lg shadow-crimson-700/20"
                     : "bg-white text-charcoal-muted/70 hover:text-charcoal hover:bg-white/80 border border-charcoal/5"
                   }`}
@@ -90,7 +127,7 @@ export default function Products() {
 
         {/* Loading State */}
         {loading && (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div aria-busy="true" aria-label="Loading products" className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="bg-white rounded-2xl overflow-hidden border border-charcoal/5 animate-pulse">
                 <div className="aspect-[4/3] bg-paprish-100" />
@@ -107,14 +144,20 @@ export default function Products() {
         {/* Products Grid */}
         {!loading && (
           <>
-            {filtered.length === 0 ? (
-              <div className="text-center py-24 text-charcoal-muted/50">
-                <p className="font-serif text-2xl mb-2">No products yet</p>
-                <p className="text-sm">Add products from the admin panel to see them here.</p>
+            {loadError ? (
+              <div role="status" className="mx-auto max-w-md py-20 text-center">
+                <p className="mb-2 font-serif text-2xl text-charcoal">Products didn’t load</p>
+                <p className="mb-6 text-sm leading-relaxed text-charcoal-muted/70">Check your connection and try again.</p>
+                <button type="button" onClick={retryLoad} className="min-h-11 rounded-full bg-crimson-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-crimson-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700">Try again</button>
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="py-24 text-center text-charcoal-muted/70">
+                <p className="mb-2 font-serif text-2xl text-charcoal">No products in this category</p>
+                <p className="text-sm">Choose another category to see more of our range.</p>
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                   {filtered.map((product, i) => (
                     <ScrollReveal
                       key={product.id}
@@ -122,7 +165,7 @@ export default function Products() {
                       className={`${!showAll && i >= MOBILE_LIMIT ? "hidden sm:block" : ""}`}
                     >
                       <div
-                        className="group bg-white rounded-xl sm:rounded-2xl overflow-hidden hover-lift relative border border-charcoal/5 h-full flex flex-col"
+                        className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-charcoal/5 bg-white transition-shadow duration-200 hover:shadow-lg sm:rounded-2xl"
                       >
                         {/* Image */}
                         <div className="aspect-[4/3] overflow-hidden bg-paprish-100/50 shrink-0 relative">
@@ -130,17 +173,11 @@ export default function Products() {
                             src={product.image_url || PLACEHOLDER}
                             alt={product.name}
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            width="400"
+                            height="300"
                             loading="lazy"
                             onError={(e) => { e.currentTarget.src = PLACEHOLDER; }}
                           />
-                          <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden sm:flex items-center justify-center">
-                            <button
-                              onClick={(e) => handleAddToCart(product, e)}
-                              className="bg-crimson-700 text-white font-medium text-sm px-5 py-2.5 rounded-full shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300"
-                            >
-                              Add to Cart
-                            </button>
-                          </div>
                         </div>
 
                         {/* Content */}
@@ -149,30 +186,48 @@ export default function Products() {
                             <div className="product-card-ribbon">Bestseller</div>
                           )}
 
-                          <h3 className="font-serif font-semibold text-charcoal leading-snug text-xs sm:text-base mb-1 line-clamp-2">
+                          <h3 className="mb-1 line-clamp-2 font-serif text-sm font-semibold leading-snug text-charcoal sm:text-base">
                             {product.name}
                           </h3>
-                          <p className="hidden sm:block text-xs text-charcoal-muted/50 leading-relaxed mb-3 line-clamp-2 flex-1">
-                            {product.description}
-                          </p>
+                          {product.description && (
+                            <>
+                              <p className={`mb-1 text-xs leading-relaxed text-charcoal-muted/75 sm:text-sm ${expandedDescriptionId === product.id ? "" : "line-clamp-2"}`}>
+                                {product.description}
+                              </p>
+                              {product.description.trim().length > 110 && (
+                                <button
+                                  type="button"
+                                  aria-expanded={expandedDescriptionId === product.id}
+                                  onClick={() => setExpandedDescriptionId((current) => current === product.id ? null : product.id)}
+                                  className="mb-3 inline-flex min-h-11 w-fit items-center gap-1 py-2 text-xs font-semibold text-crimson-700 transition-colors hover:text-crimson-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700"
+                                >
+                                  {expandedDescriptionId === product.id ? "View less" : "View more"}
+                                  <svg className={`h-3.5 w-3.5 transition-transform ${expandedDescriptionId === product.id ? "rotate-180" : ""}`} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                                  </svg>
+                                </button>
+                              )}
+                            </>
+                          )}
 
                           {/* Moved mt-auto here to push both price and button to the exact bottom */}
                           <div className="pt-2 sm:pt-3 border-t border-charcoal/5 flex items-center justify-between mt-auto mb-2 sm:mb-0">
-                            <span className="text-[0.55rem] sm:text-[0.65rem] font-sans font-bold tracking-wider text-crimson-700 uppercase truncate mr-1">
+                            <span className="mr-1 truncate font-sans text-xs font-bold tracking-wide text-crimson-700">
                               {product.weight}
                             </span>
                             {product.price && (
-                              <span className="font-sans font-bold text-charcoal text-xs sm:text-base shrink-0">
+                                <span className="shrink-0 font-sans text-sm font-bold text-charcoal sm:text-base">
                                 ₹{product.price}
                               </span>
                             )}
                           </div>
 
                           <button
+                            type="button"
                             onClick={(e) => handleAddToCart(product, e)}
-                            className="sm:hidden w-full bg-crimson-700 text-white text-xs font-semibold py-2 rounded-lg hover:bg-crimson-800 transition-colors"
+                            className={`min-h-11 w-full rounded-lg py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 ${addedProductId === product.id ? "bg-paprish-800" : "bg-crimson-700 hover:bg-crimson-800"}`}
                           >
-                            + Add to Cart
+                            {addedProductId === product.id ? "Added to cart" : "Add to cart"}
                           </button>
                         </div>
                       </div>
@@ -182,10 +237,12 @@ export default function Products() {
 
                 {/* See All / Show Less — mobile only */}
                 {hasMore && (
-                  <div className="flex justify-center mt-8 sm:hidden">
+                  <div className="mt-8 flex justify-center sm:hidden">
                     <button
+                      type="button"
+                      aria-expanded={showAll}
                       onClick={() => setShowAll(!showAll)}
-                      className="flex items-center gap-2 bg-white border border-charcoal/10 text-charcoal text-sm font-semibold px-8 py-3 rounded-full shadow-sm hover:bg-paprish-50 transition-all duration-300"
+                      className="flex min-h-11 items-center gap-2 rounded-full border border-charcoal/10 bg-white px-8 py-3 text-sm font-semibold text-charcoal shadow-sm transition-colors hover:bg-paprish-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700"
                     >
                       {showAll ? (
                         <>Show Less <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 15l-6-6-6 6" /></svg></>
@@ -201,15 +258,7 @@ export default function Products() {
         )}
       </div>
       {/* Toast Popup */}
-      {toast && (
-        <div className="fixed bottom-24 right-6 z-[100] bg-charcoal text-white text-sm font-medium px-6 py-4 rounded-xl shadow-2xl animate-fade-up flex items-center gap-3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#25D366" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-            <polyline points="22 4 12 14.01 9 11.01" />
-          </svg>
-          {toast}
-        </div>
-      )}
+      <p role="status" aria-live="polite" className="sr-only">{toast}</p>
     </section>
   );
 }

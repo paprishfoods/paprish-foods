@@ -25,10 +25,10 @@ function FloatingCart() {
 
   return (
     <>
-      <button
+      {count > 0 && <button
         onClick={() => setOpen(true)}
-        className={`fixed bottom-6 right-6 z-30 w-14 h-14 bg-charcoal text-white rounded-full shadow-2xl shadow-charcoal/30 flex items-center justify-center transition-all duration-300 hover:bg-charcoal-light hover:scale-110 ${count > 0 ? "scale-100" : "scale-0 pointer-events-none"
-          }`}
+        aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`}
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-charcoal text-white shadow-2xl shadow-charcoal/30 transition-colors duration-200 hover:bg-charcoal-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700"
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" />
@@ -38,7 +38,7 @@ function FloatingCart() {
             {count > 9 ? "9+" : count}
           </span>
         )}
-      </button>
+      </button>}
       <CartDrawer open={open} onClose={() => setOpen(false)} />
     </>
   );
@@ -54,6 +54,7 @@ export default function App() {
         const { data, error } = await supabase
           .from("banners")
           .select("*")
+          .neq("display_order", -1)
           .order("display_order", { ascending: true });
 
         if (error) {
@@ -84,8 +85,9 @@ export default function App() {
 
   return (
     <CartProvider>
+      <a href="#main-content" className="sr-only z-[100] rounded-lg bg-white px-4 py-3 text-charcoal focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-crimson-700">Skip to content</a>
       <Navbar />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {/* Always render the banner component – it handles loading, empty, and carousel states */}
         <BannerCarousel images={bannerImages} loading={loading} />
         <Hero />

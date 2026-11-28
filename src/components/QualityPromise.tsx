@@ -45,46 +45,41 @@ const features = [
 
 export default function QualityPromise() {
   return (
-    <section id="quality" className="py-24 lg:py-32 bg-charcoal text-white relative overflow-hidden">
-      <div className="absolute inset-0 opacity-[0.03]">
-        <div className="absolute inset-0" style={{ backgroundImage: "repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 0, transparent 20px)" }} />
-      </div>
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-paprish-500/5 rounded-full blur-[120px]" />
-
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center">
+    <section id="quality" className="spice-paper relative overflow-hidden border-y border-paprish-200/70 bg-parchment py-20 sm:py-24 lg:py-28">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        <div className="grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
           <ScrollReveal>
-            <div className="inline-flex items-center gap-3 mb-6">
-              <span className="w-12 h-[2px] bg-crimson-700" />
-              <span className="text-xs font-semibold tracking-[0.2em] uppercase text-crimson-400">
+            <div className="mb-6 inline-flex items-center gap-3">
+              <span className="h-px w-9 bg-paprish-500" />
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-paprish-700">
                 Quality Promise
               </span>
             </div>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.15] tracking-tight mb-6">
-              We don't cut<br />corners. <span className="text-crimson-400">Ever.</span>
+            <h2 className="normal-case mb-6 max-w-lg font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-charcoal sm:text-5xl lg:text-[3.5rem]">
+              We don’t cut corners. <span className="text-paprish-700">Ever.</span>
             </h2>
-            <p className="text-white/50 leading-relaxed max-w-md mb-10 text-base">
+            <p className="mb-9 max-w-md text-base leading-relaxed text-charcoal-muted/70">
               Quality isn't a department at Paprish — it's the foundation of everything we do. From farm to packet, every step is designed to preserve what nature intended.
             </p>
-            <div className="flex items-center gap-6 p-6 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
-              <div className="font-serif text-5xl font-bold text-crimson-400 leading-none">100%</div>
-              <div>
-                <div className="font-medium text-white/80 text-sm">Satisfaction Promise</div>
-                <div className="text-white/40 text-xs leading-relaxed mt-1">Not happy with the quality? We'll make it right — no questions asked.</div>
+            <div className="flex items-start gap-5 border-l-2 border-paprish-400 pl-5 py-1">
+              <span className="font-serif text-4xl font-semibold leading-none tracking-tight text-paprish-800 sm:text-5xl">100%</span>
+              <div className="pt-0.5">
+                <div className="text-sm font-semibold text-charcoal">Satisfaction Promise</div>
+                <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-charcoal-muted/65">Not happy with the quality? We'll make it right — no questions asked.</p>
               </div>
             </div>
           </ScrollReveal>
 
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4">
             {features.map((feature, i) => (
               <ScrollReveal key={feature.title} delay={i * 100}>
-                <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:bg-white/[0.06] transition-colors duration-300 group h-full">
-                  <div className="w-12 h-12 rounded-xl bg-crimson-700/15 text-crimson-400 flex items-center justify-center mb-5 transition-colors duration-300 group-hover:bg-crimson-700/25">
+                <article className="group h-full rounded-2xl border border-paprish-200/70 bg-white/85 p-5 shadow-[0_4px_18px_rgba(70,45,24,0.025)] transition duration-200 hover:-translate-y-0.5 hover:border-paprish-300 hover:shadow-[0_12px_28px_rgba(70,45,24,0.07)] sm:p-6">
+                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-paprish-50 text-paprish-700 transition-colors group-hover:bg-paprish-100">
                     {feature.icon}
                   </div>
-                  <h4 className="font-serif font-semibold text-white mb-2 text-base">{feature.title}</h4>
-                  <p className="text-white/40 text-sm leading-relaxed">{feature.description}</p>
-                </div>
+                  <h3 className="normal-case mb-2 font-serif text-base font-semibold text-charcoal">{feature.title}</h3>
+                  <p className="text-sm leading-relaxed text-charcoal-muted/65">{feature.description}</p>
+                </article>
               </ScrollReveal>
             ))}
           </div>

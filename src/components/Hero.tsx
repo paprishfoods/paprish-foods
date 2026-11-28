@@ -3,15 +3,8 @@ export default function Hero() {
     <section
       id="home"
       aria-label="Paprish Foods — Natural Spices and Instant Snack Mixes"
-      className="relative min-h-screen flex items-center overflow-hidden bg-gradient-to-br from-cream via-parchment to-paprish-100"
+      className="spice-paper relative min-h-screen flex items-center overflow-hidden bg-cream"
     >
-      {/* Subtle decorative background */}
-      <div className="absolute inset-0 texture-dots opacity-20" aria-hidden="true" />
-
-      {/* Decorative ring */}
-      <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full border border-paprish-300/25" aria-hidden="true" />
-      <div className="absolute -top-32 -right-32 w-[420px] h-[420px] rounded-full border border-paprish-300/15" aria-hidden="true" />
-
       <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-36 pb-24 lg:pt-64 lg:pb-40 w-full relative z-10">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center">
           {/* Left - Text Content */}
@@ -110,6 +103,7 @@ export default function Hero() {
                   className="w-full h-full object-cover"
                   loading="eager"
                   fetchPriority="high"
+                  decoding="async"
                   width="600"
                   height="750"
                 />

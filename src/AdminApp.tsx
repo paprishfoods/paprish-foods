@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import Cropper from "react-easy-crop";
 import { supabase } from "@/lib/supabase";
 import type { Product, ProductFormData } from "@/types/product";
-import { CATEGORIES } from "@/types/product";
+import { CATEGORIES, normalizeProductCategory } from "@/types/product";
 import type { Review, ReviewFormData } from "@/types/review";
 import type { BirthdayClaim } from "@/types/birthdayClaim";
 import type { Order } from "@/types/order";
@@ -43,12 +43,13 @@ async function getCroppedImg(imageSrc: string, pixelCrop: any): Promise<Blob | n
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
-    canvas.width = pixelCrop.width;
-    canvas.height = pixelCrop.height;
-    ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, pixelCrop.width, pixelCrop.height);
+    const scale = Math.min(1, 1920 / Math.max(pixelCrop.width, pixelCrop.height));
+    canvas.width = Math.round(pixelCrop.width * scale);
+    canvas.height = Math.round(pixelCrop.height * scale);
+    ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, canvas.width, canvas.height);
 
     return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.9);
+        canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.82);
     });
 }
 
@@ -74,7 +75,7 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-paprish-500/10 rounded-full blur-[120px]" />
             <div className={`relative z-10 w-full max-w-sm transition-all duration-500 ${shake ? "translate-x-2" : ""}`}>
                 <div className="text-center mb-10">
-                    <img src="/images/logo.png" alt="Paprish Foods Logo" className="h-24 sm:h-32 w-auto mx-auto mb-5 object-contain drop-shadow-2xl" />
+                    <img src="/images/logo.webp" alt="Paprish Foods Logo" className="h-24 sm:h-32 w-auto mx-auto mb-5 object-contain drop-shadow-2xl" />
                     <p className="text-paprish-400 tracking-[0.2em] uppercase text-xs font-medium mt-1">Admin Portal</p>
                 </div>
                 <form onSubmit={handleSubmit} className="bg-white/[0.04] border border-white/[0.08] rounded-3xl p-6 sm:p-8 backdrop-blur-md shadow-2xl">
@@ -90,12 +91,14 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
 // ─── Main Admin Dashboard ─────────────────────────────────────────────────────
 export default function AdminApp() {
     const [authed, setAuthed] = useState(() => sessionStorage.getItem("paprish_admin") === "true");
-    const [activeTab, setActiveTab] = useState<"dashboard" | "products" | "reviews" | "banners" | "birthday" | "orders">("dashboard");
+    const [activeTab, setActiveTab] = useState<"dashboard" | "products" | "reviews" | "banners" | "about" | "birthday" | "orders">("dashboard");
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const [products, setProducts] = useState<Product[]>([]);
     const [reviews, setReviews] = useState<Review[]>([]);
     const [banners, setBanners] = useState<Banner[]>([]);
+    const [aboutPhoto, setAboutPhoto] = useState<Banner | null>(null);
+    const [aboutPhotoUrl, setAboutPhotoUrl] = useState("/images/founder-esam.jpg");
     const [birthdayClaims, setBirthdayClaims] = useState<BirthdayClaim[]>([]);
 const [orders, setOrders] = useState<Order[]>([]);
     const [signedProofUrls, setSignedProofUrls] = useState<Record<string, string>>({});
@@ -126,6 +129,13 @@ const [orders, setOrders] = useState<Order[]>([]);
     const [bannerCroppedAreaPixels, setBannerCroppedAreaPixels] = useState(null);
     const bannerFileInputRef = useRef<HTMLInputElement>(null);
 
+    // About portrait crop state
+    const [aboutCropFile, setAboutCropFile] = useState<string | null>(null);
+    const [aboutCrop, setAboutCrop] = useState({ x: 0, y: 0 });
+    const [aboutZoom, setAboutZoom] = useState(1);
+    const [aboutCroppedAreaPixels, setAboutCroppedAreaPixels] = useState(null);
+    const aboutFileInputRef = useRef<HTMLInputElement>(null);
+
     // ─── Data loading ──────────────────────────────────────────────────────
     async function loadData() {
         setLoading(true);
@@ -136,9 +146,16 @@ const [orders, setOrders] = useState<Order[]>([]);
             supabase.from("birthday_claims").select("*").order("created_at", { ascending: false }),
             supabase.from("orders").select("*").order("created_at", { ascending: false })
         ]);
-        if (pRes.data) setProducts(pRes.data as Product[]);
+        if (pRes.data) setProducts((pRes.data as Product[]).map(normalizeProductCategory));
         if (rRes.data) setReviews(rRes.data as Review[]);
-        if (bRes.data) setBanners(bRes.data as Banner[]);
+        if (bRes.data) {
+            const bannerRows = bRes.data as Banner[];
+            // display_order -1 is reserved for the shared About portrait.
+            const photo = bannerRows.find((banner) => banner.display_order === -1) ?? null;
+            setAboutPhoto(photo);
+            setAboutPhotoUrl(photo?.image_url ?? "/images/founder-esam.jpg");
+            setBanners(bannerRows.filter((banner) => banner.display_order !== -1));
+        }
         if (cRes.data) setBirthdayClaims(cRes.data as BirthdayClaim[]);
         if (oRes.data) setOrders(oRes.data as Order[]);
         setLoading(false);
@@ -225,6 +242,51 @@ const [orders, setOrders] = useState<Order[]>([]);
         setSaving(false);
     }
 
+    const onAboutCropComplete = useCallback((_croppedArea: any, pixels: any) => { setAboutCroppedAreaPixels(pixels); }, []);
+    async function handleAboutCropAndUpload() {
+        if (!aboutCropFile || !aboutCroppedAreaPixels) return;
+        setSaving(true);
+        try {
+            const croppedBlob = await getCroppedImg(aboutCropFile, aboutCroppedAreaPixels);
+            if (!croppedBlob) throw new Error("Could not prepare this image.");
+            const fileName = `about/founder-${Date.now()}.jpg`;
+            const { error } = await supabase.storage.from("banner-images").upload(fileName, croppedBlob, {
+                upsert: true,
+                contentType: "image/jpeg",
+                cacheControl: "3600",
+            });
+            if (error) throw error;
+            const { data } = supabase.storage.from("banner-images").getPublicUrl(fileName);
+            const published = await saveAboutPhoto(data.publicUrl);
+            if (!published) return;
+            setAboutCropFile(null);
+        } catch (error) {
+            console.error("About photo upload failed:", error);
+            showToast("Photo upload failed. Please try again.");
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    async function saveAboutPhoto(imageUrl = aboutPhotoUrl): Promise<boolean> {
+        if (!imageUrl) return false;
+        setSaving(true);
+        const photoData = { image_url: imageUrl, display_order: -1 };
+        const result = aboutPhoto
+            ? await supabase.from("banners").update(photoData).eq("id", aboutPhoto.id).select().single()
+            : await supabase.from("banners").insert(photoData).select().single();
+        setSaving(false);
+        if (result.error || !result.data) {
+            console.error("About photo save failed:", result.error);
+            showToast("Could not publish the photo. Please try again.");
+            return false;
+        }
+        setAboutPhoto(result.data as Banner);
+        setAboutPhotoUrl(imageUrl);
+        showToast("Profile picture updated. The About section now uses this photo.");
+        return true;
+    }
+
     // ─── Product CRUD ─────────────────────────────────────────────────────
     async function saveProduct() {
         setSaving(true);
@@ -257,6 +319,10 @@ const [orders, setOrders] = useState<Order[]>([]);
 
     // ─── Banner CRUD ──────────────────────────────────────────────────────
     async function saveBanner() {
+        if (bForm.display_order < 0) {
+            showToast("Display order must be zero or higher.");
+            return;
+        }
         setSaving(true);
         if (bannerModal === "new") {
             await supabase.from("banners").insert(bForm);
@@ -347,7 +413,7 @@ const [orders, setOrders] = useState<Order[]>([]);
             {/* ─── Sidebar ─── */}
             <aside className={`fixed inset-y-0 left-0 z-50 transform ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} lg:relative lg:translate-x-0 transition-transform duration-300 w-64 bg-charcoal text-white flex flex-col shrink-0`}>
                 <div className="p-8 pb-10 border-b border-white/[0.05] relative">
-                    <img src="/images/logo.png" alt="Paprish Foods Logo" className="h-16 w-auto mb-4 object-contain drop-shadow-lg" />
+                    <img src="/images/logo.webp" alt="Paprish Foods Logo" className="h-16 w-auto mb-4 object-contain drop-shadow-lg" />
                     <h2 className="font-serif font-bold text-xl tracking-tight">Paprish Foods</h2>
                     <p className="text-[0.65rem] text-paprish-400 uppercase tracking-widest font-semibold mt-1">Admin Center</p>
                     <button onClick={() => setSidebarOpen(false)} className="absolute top-4 right-4 text-white/50 hover:text-white lg:hidden">
@@ -359,6 +425,7 @@ const [orders, setOrders] = useState<Order[]>([]);
                         { id: "dashboard", label: "Dashboard", icon: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" },
                         { id: "products", label: "Product Catalogue", icon: "M20 16.2A2 2 0 0 1 18 18H6a2 2 0 0 1-2-2V7.8A2 2 0 0 1 6 6h12a2 2 0 0 1 2 1.8v8.4z" },
                         { id: "reviews", label: "Customer Reviews", icon: "M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" },
+                        { id: "about", label: "About Section", icon: "M4 5h16v14H4zM8 15l3-3 2 2 2-3 3 4M9 9h.01" },
                         { id: "banners", label: "Banners", icon: "M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-1 16H6V5h12v14zM8 7h3v3H8V7zm0 7h8v2H8v-2z" },
                         { id: "orders", label: "Orders", icon: "M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0" },
                         { id: "birthday", label: "Birthday Claims", icon: "M12 2v4M9 6a3 3 0 1 1 6 0v2H9V6zM4 10h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10zM4 14h16" }
@@ -393,9 +460,10 @@ const [orders, setOrders] = useState<Order[]>([]);
                         <button
                             onClick={() => setProfileOpen(!profileOpen)}
                             title="Profile"
-                            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-paprish-400 to-paprish-600 text-white flex items-center justify-center hover:scale-105 hover:shadow-lg transition-all duration-300 cursor-pointer"
+                            aria-label="Open admin profile menu"
+                            className="h-8 w-8 overflow-hidden rounded-full bg-gradient-to-br from-paprish-400 to-paprish-600 text-white flex items-center justify-center hover:scale-105 hover:shadow-lg transition-all duration-300 cursor-pointer sm:h-10 sm:w-10"
                         >
-                            <span className="text-[0.6rem] sm:text-xs font-bold">PA</span>
+                            {aboutPhotoUrl ? <img src={aboutPhotoUrl} alt="" className="h-full w-full object-cover" /> : <span className="text-[0.6rem] sm:text-xs font-bold">PA</span>}
                         </button>
                         {profileOpen && (
                             <>
@@ -405,6 +473,7 @@ const [orders, setOrders] = useState<Order[]>([]);
                                         <p className="text-sm font-bold text-charcoal">Admin</p>
                                         <p className="text-[0.65rem] text-gray-400">paprish@admin</p>
                                     </div>
+                                    <button type="button" onClick={() => { setProfileOpen(false); aboutFileInputRef.current?.click(); }} className="w-full px-4 py-3 text-left text-sm font-medium text-charcoal transition-colors hover:bg-paprish-50">Change profile picture</button>
                                     <button
                                         onClick={() => {
                                             setProfileOpen(false);
@@ -559,6 +628,23 @@ const [orders, setOrders] = useState<Order[]>([]);
                                         <p className="text-sm text-gray-600 leading-relaxed bg-gray-50/50 p-3 sm:p-4 rounded-xl border border-gray-100 italic">"{r.quote}"</p>
                                     </div>
                                 ))}
+                            </div>
+                        </div>
+                    ) : activeTab === "about" ? (
+                        <div className="mx-auto max-w-3xl animate-fade-in">
+                            <div className="mb-6 sm:mb-8">
+                                <h2 className="font-serif text-2xl font-bold text-charcoal">About section photo</h2>
+                                <p className="mt-2 max-w-xl text-sm leading-relaxed text-gray-500">This profile picture is shared with the founder portrait in the public About section. Crop &amp; upload publishes it to both places.</p>
+                            </div>
+                            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                                <button type="button" onClick={() => aboutFileInputRef.current?.click()} className="group relative block aspect-square w-full cursor-pointer overflow-hidden bg-paprish-100 sm:aspect-[1.35/1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-crimson-700" aria-label="Choose a new About section photo">
+                                    <img src={aboutPhotoUrl || "/images/founder-esam.jpg"} alt="Current About section photo preview" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+                                    <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold text-charcoal shadow-md">Choose a different photo</span>
+                                </button>
+                                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                                    <p className="text-xs text-gray-500">Square crop · changes publish to the admin profile and About section together.</p>
+                                    <button type="button" onClick={() => aboutFileInputRef.current?.click()} className="rounded-xl bg-charcoal px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-charcoal-light">Change profile picture</button>
+                                </div>
                             </div>
                         </div>
                     ) : activeTab === "banners" ? (
@@ -852,12 +938,42 @@ const [orders, setOrders] = useState<Order[]>([]);
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Display Order</label>
-                                <input type="number" value={bForm.display_order} onChange={e => setBForm({ ...bForm, display_order: parseInt(e.target.value) || 0 })} className="w-full border border-gray-200 p-3 sm:p-3.5 rounded-xl text-sm outline-none" />
+                                <input type="number" min={0} value={bForm.display_order} onChange={e => setBForm({ ...bForm, display_order: parseInt(e.target.value) || 0 })} className="w-full border border-gray-200 p-3 sm:p-3.5 rounded-xl text-sm outline-none" />
                             </div>
                         </div>
                         <div className="p-4 sm:p-6 border-t border-gray-100 bg-gray-50 flex gap-3 sm:gap-4 shrink-0">
                             <button onClick={() => setBannerModal(null)} className="flex-1 py-3 sm:py-3.5 bg-white border border-gray-200 text-charcoal rounded-xl font-bold text-sm">Cancel</button>
                             <button onClick={saveBanner} disabled={saving || !bForm.image_url} className="flex-1 py-3 sm:py-3.5 bg-paprish-500 text-white rounded-xl font-bold text-sm disabled:opacity-50">Save</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <input ref={aboutFileInputRef} type="file" accept="image/*" className="sr-only" aria-label="Choose admin profile picture" onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => setAboutCropFile(reader.result as string);
+                reader.readAsDataURL(file);
+                event.target.value = "";
+            }} />
+
+            {/* ─── Banner Crop Overlay ─── */}
+            {aboutCropFile && (
+                <div className="fixed inset-0 z-[70] flex flex-col bg-charcoal">
+                    <div className="relative flex-1"><Cropper image={aboutCropFile} crop={aboutCrop} zoom={aboutZoom} aspect={1} onCropChange={setAboutCrop} onCropComplete={onAboutCropComplete} onZoomChange={setAboutZoom} /></div>
+                    <div className="relative z-10 flex flex-col justify-between gap-4 bg-white p-4 shadow-[0_-10px_30px_rgba(0,0,0,0.1)] sm:flex-row sm:items-center sm:px-8 sm:py-6">
+                        <div className="hidden sm:block">
+                            <h3 className="font-bold text-charcoal">Crop About photo</h3>
+                            <p className="text-xs text-gray-500">Drag and zoom to frame the square portrait.</p>
+                        </div>
+                        <div className="flex w-full items-center gap-4 sm:w-64">
+                            <label htmlFor="about-photo-zoom" className="text-xs font-bold text-gray-400">ZOOM</label>
+                            <input id="about-photo-zoom" type="range" value={aboutZoom} min={1} max={3} step={0.1} onChange={(event) => setAboutZoom(Number(event.target.value))} className="w-full accent-paprish-500" />
+                        </div>
+                        <div className="flex w-full gap-3 sm:w-auto">
+                            <button type="button" onClick={() => setAboutCropFile(null)} className="flex-1 rounded-xl px-6 py-3 text-sm font-bold text-gray-500 hover:bg-gray-100 sm:flex-none">Cancel</button>
+                            <button type="button" onClick={handleAboutCropAndUpload} disabled={saving} className="flex-1 rounded-xl bg-charcoal px-8 py-3 text-sm font-bold text-white shadow-lg disabled:opacity-50 sm:flex-none">Crop &amp; Upload</button>
                         </div>
                     </div>
                 </div>

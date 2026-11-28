@@ -50,7 +50,7 @@ export default function Testimonials() {
   }
 
   return (
-    <section id="reviews" className="py-24 lg:py-32 bg-cream relative overflow-hidden">
+    <section id="reviews" className="spice-paper spice-paper--lower-left py-24 lg:py-32 bg-cream relative overflow-hidden">
       <div className="absolute bottom-0 left-0 w-72 h-72 bg-paprish-100/30 rounded-full -translate-x-1/2 translate-y-1/2 blur-3xl" />
 
       <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">

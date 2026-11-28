@@ -11,11 +11,12 @@ export default function Footer() {
             {/* ─── MASSIVE FOOTER LOGO ─── */}
             <a href="#home" className="inline-block mb-8 group" aria-label="Paprish Foods — Go to homepage">
               <img
-                src="/images/logo.png"
+                src="/images/logo.webp"
                 alt="Paprish Foods Logo — Natural Spices and Instant Mixes"
                 className="w-auto h-32 sm:h-40 object-contain transition-transform duration-500 group-hover:scale-105 origin-left"
-                width="200"
-                height="160"
+                width="650"
+                height="433"
+                decoding="async"
                 loading="lazy"
               />
             </a>

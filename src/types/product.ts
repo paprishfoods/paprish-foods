@@ -13,8 +13,14 @@ export interface Product {
 
 export type ProductFormData = Omit<Product, 'id' | 'created_at'>;
 
+export function normalizeProductCategory(product: Product): Product {
+    const isPickleProduct = /\bpickles?\b/i.test(`${product.name} ${product.category}`);
+    return isPickleProduct ? { ...product, category: "pickle" } : product;
+}
+
 export const CATEGORIES = [
     { id: "instant-mixes", label: "Instant Snack Mixes" },
     { id: "masalas", label: "Pure Spices & Masalas" },
     { id: "rice-premium-kits", label: "Rice Items & Premium Kits" },
+    { id: "pickle", label: "Pickle" },
 ];
