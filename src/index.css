@@ -108,6 +108,17 @@ main[id] {
   }
 }
 
+/* Soft warm bridge so the banner section melts into the hero section. */
+.section-blend-top::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6rem;
+  background: linear-gradient(180deg, rgb(253 248 240 / 90%), rgb(253 248 240 / 0%));
+  pointer-events: none;
+  z-index: 0;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-crimson-700);
   outline-offset: 3px;
