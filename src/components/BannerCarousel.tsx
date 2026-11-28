@@ -189,6 +189,12 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
     // --- Outer container – always rendered with same padding ---
     return (
         <section aria-label="Featured offers" className="relative flex min-h-[100svh] w-full flex-col overflow-hidden pb-14 pt-40 sm:pb-16 sm:pt-56 lg:pb-20 lg:pt-72 xl:pt-80">
+            <img
+                src="/images/spice-sprig.svg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 top-[26%] w-44 opacity-80 sm:-right-16 sm:w-64 lg:-right-20 lg:top-[28%] lg:w-80"
+            />
 
             <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 sm:px-6 lg:px-8">
                 {renderContent()}
