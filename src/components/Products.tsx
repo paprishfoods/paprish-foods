@@ -30,7 +30,7 @@ export default function Products() {
     toastTimer.current = window.setTimeout(() => {
       setToast(null);
       setAddedProductId(null);
-    }, 1800);
+    }, 500);
   }
 
   useEffect(() => {
@@ -223,7 +223,7 @@ export default function Products() {
                           <button
                             type="button"
                             onClick={(e) => handleAddToCart(product, e)}
-                            className={`flex min-h-10 w-full items-center justify-center gap-2 rounded-full border py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 sm:text-sm ${addedProductId === product.id ? "border-paprish-800 bg-paprish-800 text-white" : "border-paprish-300 bg-paprish-50 text-crimson-800 hover:border-crimson-700 hover:bg-crimson-700 hover:text-white"}`}
+                            className={`flex min-h-10 w-full items-center justify-center gap-2 rounded-full border py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 sm:text-sm ${addedProductId === product.id ? "border-crimson-700 bg-crimson-700 text-white" : "border-paprish-300 bg-paprish-50 text-crimson-800 hover:border-crimson-700 hover:bg-crimson-700 hover:text-white"}`}
                           >
                             {addedProductId === product.id ? (
                               <><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>Added to cart</>
