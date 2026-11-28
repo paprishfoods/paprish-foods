@@ -204,9 +204,9 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
 
             <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 sm:px-6 lg:px-8">
                 {renderContent()}
-                <a href="#products" aria-label="Explore Paprish Foods products" className="mx-auto mt-6 hidden min-h-11 w-fit items-center justify-center gap-2 rounded-full bg-crimson-800 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-crimson-900 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 lg:flex">
+                <a href="#products" aria-label="Explore Paprish Foods products" className="group mx-auto mt-8 hidden min-h-14 w-fit items-center justify-center gap-3 rounded-full bg-crimson-700 px-10 py-4 text-base font-semibold text-white shadow-lg shadow-crimson-700/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-crimson-800 hover:shadow-xl hover:shadow-crimson-700/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 lg:flex">
                     Explore Our Products
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                 </a>
             </div>
         </section>
