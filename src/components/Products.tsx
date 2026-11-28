@@ -83,7 +83,7 @@ export default function Products() {
   const hasMore = filtered.length > MOBILE_LIMIT;
 
   return (
-    <section id="products" tabIndex={-1} className="spice-paper py-24 lg:py-32 bg-parchment relative">
+    <section id="products" tabIndex={-1} className="relative py-24 lg:py-32">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <ScrollReveal>

@@ -188,7 +188,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
 
     // --- Outer container – always rendered with same padding ---
     return (
-        <section aria-label="Featured offers" className="spice-paper relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-cream pb-14 pt-40 sm:pb-16 sm:pt-56 lg:pb-20 lg:pt-72 xl:pt-80">
+        <section aria-label="Featured offers" className="relative flex min-h-[100svh] w-full flex-col overflow-hidden pb-14 pt-40 sm:pb-16 sm:pt-56 lg:pb-20 lg:pt-72 xl:pt-80">
 
             <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 sm:px-6 lg:px-8">
                 {renderContent()}
@@ -197,7 +197,6 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                 </a>
             </div>
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-paprish-50/90" />
         </section>
     );
 }

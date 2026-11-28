@@ -3,7 +3,7 @@ export default function Hero() {
     <section
       id="home"
       aria-label="Paprish Foods — Natural Spices and Instant Snack Mixes"
-      className="section-blend-top spice-paper relative flex min-h-[100svh] items-center overflow-hidden bg-cream"
+      className="relative flex min-h-[100svh] items-center overflow-hidden"
     >
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-20 lg:px-10 lg:py-24">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center">

@@ -22,7 +22,7 @@ export default function About() {
   }, []);
 
   return (
-    <section id="about" className="spice-paper spice-paper--lower-left relative overflow-hidden bg-cream py-20 sm:py-24 lg:py-32">
+    <section id="about" className="relative overflow-hidden py-20 sm:py-24 lg:py-32">
       <div aria-hidden="true" className="absolute -right-36 -top-36 h-96 w-96 rounded-full bg-paprish-200/30 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10">

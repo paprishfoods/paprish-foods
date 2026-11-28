@@ -63,6 +63,7 @@ main[id] {
 
 /* Parchment wash with a hand-drawn spice sprig for a clear, brand-specific backdrop. */
 .spice-paper {
+  background-color: #faf7f2;
   background-image:
     url("/images/spice-sprig.svg"),
     radial-gradient(ellipse at 14% 22%, rgb(221 160 90 / 13%), transparent 34%),
@@ -106,17 +107,6 @@ main[id] {
     background-position: left -3rem bottom 12%, center, center, center;
     background-repeat: no-repeat, no-repeat, no-repeat, repeat;
   }
-}
-
-/* Soft warm bridge so the banner section melts into the hero section. */
-.section-blend-top::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 6rem;
-  background: linear-gradient(180deg, rgb(253 248 240 / 90%), rgb(253 248 240 / 0%));
-  pointer-events: none;
-  z-index: 0;
 }
 
 :focus-visible {
@@ -449,55 +439,15 @@ h6 {
   --paprish-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .43 0 0 0 0 .26 0 0 0 0 .15 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
 }
 
-/* 1. Page surface: cream drifts gently toward parchment, then back */
+/* 1. Page surface: one continuous cream sheet with a subtle paper grain. */
 body {
   background-color: #faf7f2;
-  background-image:
-    var(--paprish-grain),
-    linear-gradient(180deg, #faf7f2 0%, #f7f3eb 35%, #f3ede4 60%, #f7f3eb 85%, #faf7f2 100%);
-  background-size: 180px 180px, 100% 100%;
-  background-repeat: repeat, no-repeat;
+  background-image: var(--paprish-grain);
+  background-size: 180px 180px;
+  background-repeat: repeat;
 }
 
-/* 2. Section backdrops: drawn behind each section's content.
-      Uses ::before so existing background classes and .spice-paper keep working. */
-main>section:where(:not(.absolute, .fixed, .sticky)) {
-  position: relative;
-  isolation: isolate;
-}
-
-main>section::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    var(--paprish-grain),
-    radial-gradient(ellipse 60% 55% at 12% 18%, rgb(221 160 90 / 12%), transparent 70%),
-    radial-gradient(ellipse 50% 45% at 92% 85%, rgb(196 133 61 / 8%), transparent 70%);
-  background-size: 180px 180px, 100% 100%, 100% 100%;
-  background-repeat: repeat, no-repeat, no-repeat;
-}
-
-/* Alternate the glow side so neighbouring sections read as separate bands */
-main>section:nth-of-type(even)::before {
-  background-image:
-    var(--paprish-grain),
-    radial-gradient(ellipse 60% 55% at 88% 20%, rgb(221 160 90 / 12%), transparent 70%),
-    radial-gradient(ellipse 50% 45% at 8% 88%, rgb(196 133 61 / 8%), transparent 70%);
-}
-
-/* 3. Soft tonal edge at the top of each section instead of a hard cut */
-main>section+section::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4rem;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgb(110 67 38 / 5%), transparent);
-}
+/* 2. Sections stay transparent so the main surface reads as one continuous page. */
 
 /* 4. Footer gets a quiet backdrop of its own */
 footer {
@@ -506,10 +456,4 @@ footer {
     radial-gradient(ellipse 70% 60% at 50% 0%, rgb(221 160 90 / 10%), transparent 70%);
   background-size: 180px 180px, 100% 100%;
   background-repeat: repeat, no-repeat;
-}
-
-@media (max-width: 767px) {
-  main>section::before {
-    background-size: 180px 180px, 140% 100%, 140% 100%;
-  }
 }

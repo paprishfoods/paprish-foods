@@ -45,7 +45,7 @@ const features = [
 
 export default function QualityPromise() {
   return (
-    <section id="quality" className="spice-paper relative overflow-hidden border-y border-paprish-200/70 bg-parchment py-20 sm:py-24 lg:py-28">
+    <section id="quality" className="relative overflow-hidden py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
           <ScrollReveal>
