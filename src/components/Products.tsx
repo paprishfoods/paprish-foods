@@ -175,7 +175,7 @@ export default function Products() {
                           <img
                             src={product.image_url || PLACEHOLDER}
                             alt={product.name}
-                            className="h-full w-full object-cover object-center scale-[0.9] transition-transform duration-500 group-hover:scale-[0.94]"
+                            className="h-full w-full rounded-xl object-cover object-center transition-transform duration-500 group-hover:scale-[1.04] sm:rounded-2xl"
                             width="400"
                             height="300"
                             loading="lazy"
