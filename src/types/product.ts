@@ -23,4 +23,5 @@ export const CATEGORIES = [
     { id: "masalas", label: "Pure Spices & Masalas" },
     { id: "rice-premium-kits", label: "Rice Items & Premium Kits" },
     { id: "pickle", label: "Pickle" },
+    { id: "tea-coffee", label: "Tea & Coffee" },
 ];
