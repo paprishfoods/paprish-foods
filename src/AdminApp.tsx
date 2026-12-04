@@ -46,7 +46,7 @@ type CropOptions = {
 async function getCroppedImg(
     imageSrc: string,
     pixelCrop: any,
-    { maxDimension = 1600, quality = 0.75, mimeType = "image/webp" }: CropOptions = {}
+    { maxDimension = 1600, quality = 0.85, mimeType = "image/webp" }: CropOptions = {}
 ): Promise<Blob | null> {
     const image = await createImage(imageSrc);
     const canvas = document.createElement("canvas");
@@ -209,7 +209,7 @@ const [orders, setOrders] = useState<Order[]>([]);
         if (!cropFile || !croppedAreaPixels) return;
         setSaving(true);
         try {
-            const croppedBlob = await getCroppedImg(cropFile, croppedAreaPixels, { maxDimension: 900 });
+            const croppedBlob = await getCroppedImg(cropFile, croppedAreaPixels, { maxDimension: 1000 });
             if (croppedBlob) {
                 const file = new File([croppedBlob], `product-${Date.now()}.${imageExtension(croppedBlob)}`, { type: croppedBlob.type || "image/jpeg" });
                 const { error } = await supabase.storage.from("product-images").upload(file.name, file, { upsert: true, contentType: file.type, cacheControl: "31536000" });
@@ -265,7 +265,7 @@ const [orders, setOrders] = useState<Order[]>([]);
         if (!aboutCropFile || !aboutCroppedAreaPixels) return;
         setSaving(true);
         try {
-            const croppedBlob = await getCroppedImg(aboutCropFile, aboutCroppedAreaPixels, { maxDimension: 800 });
+            const croppedBlob = await getCroppedImg(aboutCropFile, aboutCroppedAreaPixels, { maxDimension: 900 });
             if (!croppedBlob) throw new Error("Could not prepare this image.");
             const fileName = `about/founder-${Date.now()}.${imageExtension(croppedBlob)}`;
             const { error } = await supabase.storage.from("banner-images").upload(fileName, croppedBlob, {
