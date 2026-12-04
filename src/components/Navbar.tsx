@@ -26,8 +26,8 @@ export default function Navbar() {
   return (
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${isScrolled || mobileMenuOpen
-          ? "bg-white/95 backdrop-blur-md shadow-sm py-2"
-          : "bg-transparent py-5 lg:py-8"
+          ? "border-b border-white/50 bg-white/65 py-2 shadow-[0_4px_24px_-8px_rgba(30,30,30,0.18)] backdrop-blur-2xl backdrop-saturate-150"
+          : "border-b border-transparent bg-transparent py-5 lg:py-8"
         }`}
     >
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center px-6 lg:flex lg:justify-between lg:px-10">
@@ -106,7 +106,7 @@ export default function Navbar() {
 
       {/* ─── Mobile Dropdown Menu ─── */}
       {mobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 w-full h-screen bg-white shadow-xl border-t border-gray-100 py-4 px-6 flex flex-col gap-2 animate-fade-in pb-32">
+        <div className="lg:hidden absolute top-full left-0 w-full h-screen bg-white/90 shadow-xl backdrop-blur-2xl border-t border-white/60 py-4 px-6 flex flex-col gap-2 animate-fade-in pb-32">
           {navLinks.map((link) => (
             <a
               key={link.name}

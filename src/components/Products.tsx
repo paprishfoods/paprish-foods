@@ -129,7 +129,7 @@ export default function Products() {
         {loading && (
           <div aria-busy="true" aria-label="Loading products" className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="overflow-hidden rounded-2xl border border-paprish-200/70 bg-[#fffdf9] animate-pulse">
+              <div key={i} className="overflow-hidden rounded-2xl border border-white/60 bg-white/55 backdrop-blur-xl animate-pulse">
                 <div className="aspect-square bg-paprish-100/70" />
                 <div className="p-5 space-y-3">
                   <div className="h-4 bg-paprish-100 rounded w-3/4" />
@@ -164,7 +164,7 @@ export default function Products() {
                       delay={i * 60}
                       className={`${!showAll && i >= MOBILE_LIMIT ? "hidden sm:block" : ""}`}
                     >
-                      <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-paprish-200/70 bg-[#fffdf9] shadow-[0_4px_18px_rgba(72,48,25,0.045)] transition-all duration-300 hover:-translate-y-1 hover:border-paprish-300 hover:shadow-[0_16px_32px_rgba(72,48,25,0.11)] sm:rounded-[1.5rem]">
+                      <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/55 shadow-[0_8px_32px_rgba(72,48,25,0.08)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:border-white/80 hover:bg-white/70 hover:shadow-[0_18px_40px_rgba(72,48,25,0.14)] sm:rounded-[1.5rem]">
                         {/* Image */}
                         <div className="relative aspect-square shrink-0 overflow-hidden border-b border-paprish-200/50 bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.96),rgba(250,241,224,0.72)_70%)]">
                           {product.featured && (
