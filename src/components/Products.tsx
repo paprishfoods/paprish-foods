@@ -179,6 +179,7 @@ export default function Products() {
                             width="400"
                             height="300"
                             loading="lazy"
+                            decoding="async"
                             onError={(e) => { e.currentTarget.src = PLACEHOLDER; }}
                           />
                         </div>

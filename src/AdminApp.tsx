@@ -37,20 +37,38 @@ const createImage = (url: string): Promise<HTMLImageElement> =>
         image.src = url;
     });
 
-async function getCroppedImg(imageSrc: string, pixelCrop: any): Promise<Blob | null> {
+type CropOptions = {
+    maxDimension?: number;
+    quality?: number;
+    mimeType?: string;
+};
+
+async function getCroppedImg(
+    imageSrc: string,
+    pixelCrop: any,
+    { maxDimension = 1600, quality = 0.75, mimeType = "image/webp" }: CropOptions = {}
+): Promise<Blob | null> {
     const image = await createImage(imageSrc);
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
-    const scale = Math.min(1, 1920 / Math.max(pixelCrop.width, pixelCrop.height));
+    const scale = Math.min(1, maxDimension / Math.max(pixelCrop.width, pixelCrop.height));
     canvas.width = Math.round(pixelCrop.width * scale);
     canvas.height = Math.round(pixelCrop.height * scale);
     ctx.drawImage(image, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, canvas.width, canvas.height);
 
     return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.82);
+        canvas.toBlob((blob) => resolve(blob), mimeType, quality);
     });
+}
+
+// Browsers fall back to PNG when WebP encoding is unavailable, so keep the
+// file extension in sync with whatever format the canvas actually produced.
+function imageExtension(blob: Blob) {
+    if (blob.type === "image/webp") return "webp";
+    if (blob.type === "image/png") return "png";
+    return "jpg";
 }
 
 // ─── Login Screen ─────────────────────────────────────────────────────────────
@@ -191,9 +209,9 @@ const [orders, setOrders] = useState<Order[]>([]);
         if (!cropFile || !croppedAreaPixels) return;
         setSaving(true);
         try {
-            const croppedBlob = await getCroppedImg(cropFile, croppedAreaPixels);
+            const croppedBlob = await getCroppedImg(cropFile, croppedAreaPixels, { maxDimension: 900 });
             if (croppedBlob) {
-                const file = new File([croppedBlob], `product-${Date.now()}.jpg`, { type: "image/jpeg" });
+                const file = new File([croppedBlob], `product-${Date.now()}.${imageExtension(croppedBlob)}`, { type: croppedBlob.type || "image/jpeg" });
                 const { error } = await supabase.storage.from("product-images").upload(file.name, file, { upsert: true });
                 if (error) {
                     console.error("Product upload error:", error);
@@ -219,9 +237,9 @@ const [orders, setOrders] = useState<Order[]>([]);
         if (!bannerCropFile || !bannerCroppedAreaPixels) return;
         setSaving(true);
         try {
-            const croppedBlob = await getCroppedImg(bannerCropFile, bannerCroppedAreaPixels);
+            const croppedBlob = await getCroppedImg(bannerCropFile, bannerCroppedAreaPixels, { maxDimension: 1600 });
             if (croppedBlob) {
-                const file = new File([croppedBlob], `banner-${Date.now()}.jpg`, { type: "image/jpeg" });
+                const file = new File([croppedBlob], `banner-${Date.now()}.${imageExtension(croppedBlob)}`, { type: croppedBlob.type || "image/jpeg" });
                 // ✅ ENSURE THIS BUCKET EXISTS IN SUPABASE
                 const { error } = await supabase.storage.from("banner-images").upload(file.name, file, { upsert: true });
                 if (error) {
@@ -247,12 +265,12 @@ const [orders, setOrders] = useState<Order[]>([]);
         if (!aboutCropFile || !aboutCroppedAreaPixels) return;
         setSaving(true);
         try {
-            const croppedBlob = await getCroppedImg(aboutCropFile, aboutCroppedAreaPixels);
+            const croppedBlob = await getCroppedImg(aboutCropFile, aboutCroppedAreaPixels, { maxDimension: 800 });
             if (!croppedBlob) throw new Error("Could not prepare this image.");
-            const fileName = `about/founder-${Date.now()}.jpg`;
+            const fileName = `about/founder-${Date.now()}.${imageExtension(croppedBlob)}`;
             const { error } = await supabase.storage.from("banner-images").upload(fileName, croppedBlob, {
                 upsert: true,
-                contentType: "image/jpeg",
+                contentType: croppedBlob.type || "image/jpeg",
                 cacheControl: "3600",
             });
             if (error) throw error;

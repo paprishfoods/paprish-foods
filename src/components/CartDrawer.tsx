@@ -282,6 +282,8 @@ export default function CartDrawer({ open, onClose }: Props) {
                           src={item.image_url || PLACEHOLDER}
                           alt={item.name}
                           className="w-full h-full object-cover"
+                          loading="lazy"
+                          decoding="async"
                           onError={(e) => { e.currentTarget.src = PLACEHOLDER; }}
                         />
                       </div>
