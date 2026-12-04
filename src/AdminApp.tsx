@@ -573,22 +573,22 @@ const [orders, setOrders] = useState<Order[]>([]);
                                     Add New Product
                                 </button>
                             </div>
-                            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+                            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4">
                                 {filteredProducts.map(p => (
-                                    <div key={p.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden group">
+                                    <div key={p.id} className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden group">
                                         <div className="aspect-[4/3] bg-gray-50 relative overflow-hidden">
                                             <img src={p.image_url || PLACEHOLDER} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                            <div className="absolute top-3 right-3 flex gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <button onClick={() => { setPForm(p); setProductModal(p); }} className="w-8 h-8 bg-white text-charcoal rounded-lg shadow-lg flex items-center justify-center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg></button>
-                                                <button onClick={() => deleteProduct(p.id)} className="w-8 h-8 bg-white text-red-500 rounded-lg shadow-lg flex items-center justify-center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button>
+                                            <div className="absolute top-2 right-2 flex gap-1.5 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <button onClick={() => { setPForm(p); setProductModal(p); }} className="w-7 h-7 bg-white text-charcoal rounded-md shadow-lg flex items-center justify-center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg></button>
+                                                <button onClick={() => deleteProduct(p.id)} className="w-7 h-7 bg-white text-red-500 rounded-md shadow-lg flex items-center justify-center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button>
                                             </div>
                                         </div>
-                                        <div className="p-4 sm:p-5">
-                                            <div className="text-[0.65rem] text-paprish-600 font-bold uppercase tracking-wider mb-1">{p.weight}</div>
-                                            <h3 className="font-serif font-bold text-charcoal mb-1 truncate">{p.name}</h3>
-                                            <div className="flex justify-between items-center pt-3 mt-3 border-t border-gray-100">
-                                                <span className="text-xs text-gray-500">Order: {p.display_order}</span>
-                                                <span className="font-bold text-charcoal">₹{p.price}</span>
+                                        <div className="p-3">
+                                            <div className="text-[0.6rem] text-paprish-600 font-bold uppercase tracking-wider mb-0.5">{p.weight}</div>
+                                            <h3 className="font-serif text-sm font-bold text-charcoal mb-0.5 truncate">{p.name}</h3>
+                                            <div className="flex justify-between items-center pt-2 mt-2 border-t border-gray-100">
+                                                <span className="text-[0.7rem] text-gray-500">Order: {p.display_order}</span>
+                                                <span className="text-sm font-bold text-charcoal">₹{p.price}</span>
                                             </div>
                                         </div>
                                     </div>
