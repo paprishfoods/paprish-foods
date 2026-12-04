@@ -7,6 +7,19 @@ import { useCart } from "@/context/CartContext";
 const PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect fill='%23f2dbb8' width='400' height='300'/%3E%3Ctext fill='%23c4853d' font-family='serif' font-size='18' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3ENo Image%3C/text%3E%3C/svg%3E";
 
 const allCategories = [{ id: "all", label: "All Products" }, ...CATEGORIES];
+const categoryRank = new Map(CATEGORIES.map((category, index) => [category.id, index]));
+const categoryLabels = new Map(CATEGORIES.map((category) => [category.id, category.label]));
+
+function sortByCategory(products: Product[]) {
+  return [...products].sort((a, b) => {
+    const rankDifference =
+      (categoryRank.get(a.category) ?? CATEGORIES.length) -
+      (categoryRank.get(b.category) ?? CATEGORIES.length);
+    if (rankDifference !== 0) return rankDifference;
+    if (a.display_order !== b.display_order) return a.display_order - b.display_order;
+    return a.name.localeCompare(b.name);
+  });
+}
 
 export default function Products() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -75,9 +88,11 @@ export default function Products() {
     }
   }
 
-  const filtered = activeCategory === "all"
-    ? products
-    : products.filter((p) => p.category === activeCategory);
+  const filtered = sortByCategory(
+    activeCategory === "all"
+      ? products
+      : products.filter((p) => p.category === activeCategory)
+  );
 
   const MOBILE_LIMIT = 4;
   const hasMore = filtered.length > MOBILE_LIMIT;
@@ -164,7 +179,8 @@ export default function Products() {
                       delay={i * 60}
                       className={`${!showAll && i >= MOBILE_LIMIT ? "hidden sm:block" : ""}`}
                     >
-                      <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/55 shadow-[0_8px_32px_rgba(72,48,25,0.08)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:border-white/80 hover:bg-white/70 hover:shadow-[0_18px_40px_rgba(72,48,25,0.14)] sm:rounded-[1.5rem]">
+                      <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/60 shadow-[0_8px_28px_rgba(72,48,25,0.07)] backdrop-blur-lg backdrop-saturate-125 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/85 hover:bg-white/70 hover:shadow-[0_14px_32px_rgba(72,48,25,0.11)] sm:rounded-[1.5rem]">
+                        <span aria-hidden="true" className="pointer-events-none absolute inset-[7px] z-10 rounded-[1.1rem] border border-white/55 sm:rounded-[1.2rem]" />
                         {/* Image */}
                         <div className="relative m-2 aspect-square shrink-0 overflow-hidden rounded-xl border border-white/70 bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.96),rgba(250,241,224,0.72)_70%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] sm:m-3 sm:rounded-2xl">
                           {product.featured && (
@@ -186,7 +202,10 @@ export default function Products() {
 
                         {/* Content */}
                         <div className="flex flex-1 flex-col p-3.5 sm:p-5">
-                          <h3 className="mb-1.5 line-clamp-2 font-serif text-[0.95rem] font-semibold leading-snug text-charcoal sm:text-lg">
+                          <span className="mb-1.5 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-paprish-600 sm:text-[0.62rem]">
+                            {categoryLabels.get(product.category) ?? product.category}
+                          </span>
+                          <h3 className="mb-1.5 line-clamp-2 font-serif text-[0.95rem] font-semibold leading-snug text-charcoal transition-colors duration-300 group-hover:text-crimson-800 sm:text-lg">
                             {product.name}
                           </h3>
                           {product.description && (
@@ -210,12 +229,12 @@ export default function Products() {
                             </>
                           )}
 
-                          <div className="mt-auto mb-3 flex items-center justify-between border-t border-paprish-200/60 pt-3">
-                            <span className="mr-1 truncate font-sans text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-paprish-700">
+                          <div className="mt-auto mb-3 flex items-end justify-between gap-2 border-t border-paprish-200/60 pt-3">
+                            <span className="inline-flex max-w-[55%] items-center truncate rounded-full bg-paprish-100/80 px-2.5 py-1 font-sans text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-paprish-800 ring-1 ring-inset ring-paprish-200/70">
                               {product.weight}
                             </span>
                             {product.price && (
-                                <span className="shrink-0 font-sans text-base font-semibold tracking-tight text-charcoal sm:text-lg">
+                              <span className="shrink-0 font-sans text-base font-bold tracking-tight text-charcoal sm:text-lg">
                                 ₹{product.price}
                               </span>
                             )}
@@ -224,7 +243,7 @@ export default function Products() {
                           <button
                             type="button"
                             onClick={(e) => handleAddToCart(product, e)}
-                            className={`flex min-h-10 w-full items-center justify-center gap-2 rounded-full border py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 sm:text-sm ${addedProductId === product.id ? "border-crimson-700 bg-crimson-700 text-white" : "border-paprish-300 bg-paprish-50 text-crimson-800 hover:border-crimson-700 hover:bg-crimson-700 hover:text-white"}`}
+                            className={`flex min-h-10 w-full items-center justify-center gap-2 rounded-full border py-2 text-xs font-semibold shadow-sm transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 sm:text-sm ${addedProductId === product.id ? "border-crimson-700 bg-crimson-700 text-white" : "border-paprish-300 bg-paprish-50 text-crimson-800 hover:border-crimson-700 hover:bg-crimson-700 hover:text-white hover:shadow-[0_6px_16px_rgba(221,31,31,0.18)]"}`}
                           >
                             {addedProductId === product.id ? (
                               <><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>Added to cart</>
