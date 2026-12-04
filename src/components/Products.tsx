@@ -130,7 +130,7 @@ export default function Products() {
           <div aria-busy="true" aria-label="Loading products" className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="overflow-hidden rounded-2xl border border-white/60 bg-white/55 backdrop-blur-xl animate-pulse">
-                <div className="aspect-square bg-paprish-100/70" />
+                <div className="m-2 aspect-square rounded-xl bg-paprish-100/70 sm:m-3 sm:rounded-2xl" />
                 <div className="p-5 space-y-3">
                   <div className="h-4 bg-paprish-100 rounded w-3/4" />
                   <div className="h-3 bg-paprish-100 rounded w-full" />
@@ -166,7 +166,7 @@ export default function Products() {
                     >
                       <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/55 shadow-[0_8px_32px_rgba(72,48,25,0.08)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:border-white/80 hover:bg-white/70 hover:shadow-[0_18px_40px_rgba(72,48,25,0.14)] sm:rounded-[1.5rem]">
                         {/* Image */}
-                        <div className="relative aspect-square shrink-0 overflow-hidden border-b border-paprish-200/50 bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.96),rgba(250,241,224,0.72)_70%)]">
+                        <div className="relative m-2 aspect-square shrink-0 overflow-hidden rounded-xl border border-white/70 bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.96),rgba(250,241,224,0.72)_70%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] sm:m-3 sm:rounded-2xl">
                           {product.featured && (
                             <span className="absolute left-3 top-3 z-[2] rounded-full border border-paprish-200/70 bg-white/90 px-2.5 py-1 text-[0.58rem] font-semibold uppercase tracking-[0.13em] text-paprish-800 shadow-sm backdrop-blur-sm sm:left-4 sm:top-4">
                               Bestseller
