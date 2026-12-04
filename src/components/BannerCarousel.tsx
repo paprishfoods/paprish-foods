@@ -9,6 +9,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
     const [autoPlayPaused, setAutoPlayPaused] = useState(false);
+    const [loadedSlides, setLoadedSlides] = useState<Set<number>>(() => new Set([0]));
     const touchStartX = useRef(0);
     const touchEndX = useRef(0);
 
@@ -44,15 +45,18 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
         setIsPaused(false);
     }
 
-    // Let the visible banner load first, then warm the next slide quietly.
+    // Never download every banner up front. Keep the current slide and add
+    // new slides only as they are visited or when the next one is warmed up.
+    useEffect(() => {
+        setLoadedSlides((prev) => (prev.has(currentIndex) ? prev : new Set(prev).add(currentIndex)));
+    }, [currentIndex]);
+
+    // Let the visible banner finish loading before warming the next slide.
     useEffect(() => {
         if (images.length <= 1) return;
         const nextIndex = (currentIndex + 1) % images.length;
         const timer = window.setTimeout(() => {
-            const img = new Image();
-            img.fetchPriority = "low";
-            img.decoding = "async";
-            img.src = images[nextIndex];
+            setLoadedSlides((prev) => (prev.has(nextIndex) ? prev : new Set(prev).add(nextIndex)));
         }, 1800);
         return () => window.clearTimeout(timer);
     }, [currentIndex, images]);
@@ -98,24 +102,29 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                     className="flex h-full w-full transition-transform duration-700 ease-in-out"
                     style={{ transform: `translateX(-${currentIndex * 100}%)` }}
                 >
-                    {images.map((src, index) => (
-                        <div key={index} className="flex-[0_0_100%] min-w-0 h-full">
-                            <img
-                                src={src}
-                                alt={`Paprish Foods offer banner, slide ${index + 1}`}
-                                className="h-full w-full bg-paprish-50 object-cover object-center"
-                                loading={index === 0 ? "eager" : "lazy"}
-                                decoding="async"
-                                fetchPriority={index === 0 ? "high" : "auto"}
-                                width="1600"
-                                height="900"
-                                onError={(e) => {
-                                    (e.target as HTMLImageElement).src =
-                                        'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"%3E%3Crect fill="%23fdf6ec" width="800" height="450"/%3E%3Ctext fill="%23c4853d" font-family="serif" font-size="30" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3ENo Image%3C/text%3E%3C/svg%3E';
-                                }}
-                            />
-                        </div>
-                    ))}
+                    {images.map((src, index) => {
+                        const shouldLoad = index === currentIndex || loadedSlides.has(index);
+                        return (
+                            <div key={index} className="flex-[0_0_100%] min-w-0 h-full">
+                                {shouldLoad && (
+                                    <img
+                                        src={src}
+                                        alt={`Paprish Foods offer banner, slide ${index + 1}`}
+                                        className="h-full w-full bg-paprish-50 object-cover object-center"
+                                        loading="eager"
+                                        decoding="async"
+                                        fetchPriority={index === currentIndex ? "high" : "low"}
+                                        width="1600"
+                                        height="900"
+                                        onError={(e) => {
+                                            (e.target as HTMLImageElement).src =
+                                                'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"%3E%3Crect fill="%23fdf6ec" width="800" height="450"/%3E%3Ctext fill="%23c4853d" font-family="serif" font-size="30" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3ENo Image%3C/text%3E%3C/svg%3E';
+                                        }}
+                                    />
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
 
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-charcoal/25 via-transparent to-transparent" />

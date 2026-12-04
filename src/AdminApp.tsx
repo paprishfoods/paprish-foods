@@ -212,7 +212,7 @@ const [orders, setOrders] = useState<Order[]>([]);
             const croppedBlob = await getCroppedImg(cropFile, croppedAreaPixels, { maxDimension: 900 });
             if (croppedBlob) {
                 const file = new File([croppedBlob], `product-${Date.now()}.${imageExtension(croppedBlob)}`, { type: croppedBlob.type || "image/jpeg" });
-                const { error } = await supabase.storage.from("product-images").upload(file.name, file, { upsert: true });
+                const { error } = await supabase.storage.from("product-images").upload(file.name, file, { upsert: true, contentType: file.type, cacheControl: "31536000" });
                 if (error) {
                     console.error("Product upload error:", error);
                     showToast("Upload failed: " + error.message);
@@ -241,7 +241,7 @@ const [orders, setOrders] = useState<Order[]>([]);
             if (croppedBlob) {
                 const file = new File([croppedBlob], `banner-${Date.now()}.${imageExtension(croppedBlob)}`, { type: croppedBlob.type || "image/jpeg" });
                 // ✅ ENSURE THIS BUCKET EXISTS IN SUPABASE
-                const { error } = await supabase.storage.from("banner-images").upload(file.name, file, { upsert: true });
+                const { error } = await supabase.storage.from("banner-images").upload(file.name, file, { upsert: true, contentType: file.type, cacheControl: "31536000" });
                 if (error) {
                     console.error("Banner upload error:", error);
                     showToast("Upload failed: " + error.message);
@@ -271,7 +271,7 @@ const [orders, setOrders] = useState<Order[]>([]);
             const { error } = await supabase.storage.from("banner-images").upload(fileName, croppedBlob, {
                 upsert: true,
                 contentType: croppedBlob.type || "image/jpeg",
-                cacheControl: "3600",
+                cacheControl: "31536000",
             });
             if (error) throw error;
             const { data } = supabase.storage.from("banner-images").getPublicUrl(fileName);

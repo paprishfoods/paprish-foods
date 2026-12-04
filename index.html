@@ -21,6 +21,10 @@
   <!-- ─── Canonical URL ─── -->
   <link rel="canonical" href="https://www.paprishfoods.com/" />
 
+  <!-- ─── Warm the Supabase connection before banners/products load ─── -->
+  <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
+  <link rel="dns-prefetch" href="%VITE_SUPABASE_URL%" />
+
   <!-- ─── Favicon & Icons ─── -->
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
   <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png?v=4" />
