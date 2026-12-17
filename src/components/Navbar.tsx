@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   // Changes the background from transparent to white when scrolling down
   useEffect(() => {
@@ -20,6 +22,17 @@ export default function Navbar() {
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileMenuOpen(false); };
     window.addEventListener("keydown", closeOnEscape);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", closeOnEscape); };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const closeWhenOutside = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (mobileMenuRef.current?.contains(target) || menuTriggerRef.current?.contains(target)) return;
+      setMobileMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeWhenOutside, true);
+    return () => document.removeEventListener("pointerdown", closeWhenOutside, true);
   }, [mobileMenuOpen]);
 
   // UPDATED: Products is now the second item
@@ -43,6 +56,7 @@ export default function Navbar() {
         {/* ─── Mobile Menu Toggle ─── */}
         <button
           type="button"
+          ref={menuTriggerRef}
           aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileMenuOpen}
           className={`lg:hidden text-charcoal p-2 focus:outline-none transition-all duration-500 ${isScrolled ? "mt-0" : "-mt-4"
@@ -120,12 +134,17 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <>
           <button type="button" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)} className="lg:hidden fixed inset-0 z-40 bg-charcoal/20 backdrop-blur-[2px]" />
-          <div className="lg:hidden fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-3xl border border-white/70 bg-[#f8f2e9]/95 px-5 pb-5 pt-4 shadow-[0_18px_48px_rgba(30,30,30,0.18)] backdrop-blur-xl animate-fade-in">
-            <p className="mb-2 px-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-paprish-700">Explore Paprish</p>
+          <div ref={mobileMenuRef} id="mobile-navigation-panel" className="lg:hidden fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-3xl border border-white/70 bg-[#f8f2e9]/95 px-5 pb-5 pt-4 shadow-[0_18px_48px_rgba(30,30,30,0.18)] backdrop-blur-xl animate-fade-in">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="px-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-paprish-700">Explore Paprish</p>
+              <button type="button" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-full border border-paprish-200 bg-white/80 text-charcoal transition-colors hover:bg-paprish-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-crimson-700">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
             <nav aria-label="Mobile navigation" className="divide-y divide-paprish-200/65">
               {navLinks.map(link => <a key={link.name} href={link.href} onClick={() => setMobileMenuOpen(false)} className="flex min-h-12 items-center justify-between px-1 text-[0.95rem] font-medium text-charcoal transition-colors hover:text-crimson-700">{link.name}<span aria-hidden="true" className="text-paprish-500">→</span></a>)}
             </nav>
-            <a href="https://wa.me/918531934020" target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenuOpen(false)} className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-crimson-700 px-5 text-sm font-semibold text-white">Order on WhatsApp</a>
+            <a href="#products" onClick={() => { window.dispatchEvent(new CustomEvent("show-product-order-hint")); setMobileMenuOpen(false); }} className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-[#25D366] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1ebe5d]">Order on WhatsApp</a>
           </div>
         </>
       )}

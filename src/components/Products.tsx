@@ -27,12 +27,13 @@ export default function Products() {
   const [loadError, setLoadError] = useState(false);
   const [activeCategory, setActiveCategory] = useState("all");
   const [showAll, setShowAll] = useState(false);
-  const [expandedDescriptionId, setExpandedDescriptionId] = useState<string | null>(null);
+  const [expandedDescriptionIds, setExpandedDescriptionIds] = useState<Set<string>>(() => new Set());
   const pendingDescriptionAnchor = useRef<{ element: HTMLButtonElement; top: number } | null>(null);
   const { addToCart } = useCart();
 
   // Toast state and handler
   const [toast, setToast] = useState<string | null>(null);
+  const [orderHintVisible, setOrderHintVisible] = useState(false);
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
   useLayoutEffect(() => {
@@ -49,7 +50,7 @@ export default function Products() {
         requestAnimationFrame(() => { root.style.scrollBehavior = previousBehavior; });
       }
     }
-  }, [expandedDescriptionId]);
+  }, [expandedDescriptionIds]);
   function handleAddToCart(product: Product, e: React.MouseEvent) {
     e.stopPropagation();
     addToCart(product);
@@ -89,6 +90,15 @@ export default function Products() {
       cancelled = true;
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
     };
+  }, []);
+
+  useEffect(() => {
+    const showOrderHint = () => {
+      setOrderHintVisible(true);
+      window.setTimeout(() => setOrderHintVisible(false), 3200);
+    };
+    window.addEventListener("show-product-order-hint", showOrderHint);
+    return () => window.removeEventListener("show-product-order-hint", showOrderHint);
   }, []);
 
   async function retryLoad() {
@@ -224,21 +234,27 @@ export default function Products() {
                           </h3>
                           {product.description && (
                             <>
-                              <p className={`mb-1 text-xs leading-relaxed text-charcoal-muted/70 sm:text-sm ${expandedDescriptionId === product.id ? "" : "line-clamp-2"}`}>
+                              <p id={`product-description-${product.id}`} className={`mb-1 text-xs leading-relaxed text-charcoal-muted/70 sm:text-sm ${expandedDescriptionIds.has(product.id) ? "" : "line-clamp-2"}`}>
                                 {product.description}
                               </p>
                               {product.description.trim().length > 110 && (
                                 <button
                                   type="button"
-                                  aria-expanded={expandedDescriptionId === product.id}
+                                  aria-controls={`product-description-${product.id}`}
+                                  aria-expanded={expandedDescriptionIds.has(product.id)}
                                   onClick={(event) => {
                                     pendingDescriptionAnchor.current = { element: event.currentTarget, top: event.currentTarget.getBoundingClientRect().top };
-                                    setExpandedDescriptionId((current) => current === product.id ? null : product.id);
+                                    setExpandedDescriptionIds((current) => {
+                                      const next = new Set(current);
+                                      if (next.has(product.id)) next.delete(product.id);
+                                      else next.add(product.id);
+                                      return next;
+                                    });
                                   }}
                                   className="mb-3 inline-flex min-h-11 w-fit items-center gap-1 py-2 text-xs font-semibold text-crimson-700 transition-colors hover:text-crimson-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700"
                                 >
-                                  {expandedDescriptionId === product.id ? "View less" : "View more"}
-                                  <svg className={`h-3.5 w-3.5 transition-transform ${expandedDescriptionId === product.id ? "rotate-180" : ""}`} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                  {expandedDescriptionIds.has(product.id) ? "View less" : "View more"}
+                                  <svg className={`h-3.5 w-3.5 transition-transform ${expandedDescriptionIds.has(product.id) ? "rotate-180" : ""}`} viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                     <path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                                   </svg>
                                 </button>
@@ -298,6 +314,7 @@ export default function Products() {
       </div>
       {/* Toast Popup */}
       <p role="status" aria-live="polite" className="sr-only">{toast}</p>
+      {orderHintVisible && <p role="status" aria-live="polite" className="fixed bottom-6 left-1/2 z-40 w-[min(90vw,24rem)] -translate-x-1/2 rounded-full bg-charcoal px-5 py-3 text-center text-sm font-medium text-white shadow-xl">Select products to place your order on WhatsApp.</p>}
     </section>
   );
 }
