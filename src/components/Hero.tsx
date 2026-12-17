@@ -81,7 +81,7 @@ export default function Hero() {
                   alt="Paprish Foods premium natural spices and instant snack mixes — hygienically packed from the Nilgiris, Tamil Nadu"
                   className="w-full h-full object-cover"
                   loading="eager"
-                  fetchPriority="high"
+                  fetchPriority="auto"
                   decoding="async"
                   width="600"
                   height="750"

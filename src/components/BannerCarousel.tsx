@@ -3,134 +3,109 @@ import { useState, useEffect, useRef } from 'react';
 interface BannerCarouselProps {
     images: string[];
     loading?: boolean;
+    introVisible: boolean;
+    onReady: () => void;
 }
 
-export default function BannerCarousel({ images, loading = false }: BannerCarouselProps) {
-    const [currentIndex, setCurrentIndex] = useState(0);
+export default function BannerCarousel({ images, loading = false, introVisible, onReady }: BannerCarouselProps) {
+    const [currentIndex, setCurrentIndex] = useState<number | null>(null);
+    const [states, setStates] = useState<Record<number, "ready" | "failed">>({});
     const [isPaused, setIsPaused] = useState(false);
     const [autoPlayPaused, setAutoPlayPaused] = useState(false);
-    const [loadedSlides, setLoadedSlides] = useState<Set<number>>(() => new Set([0]));
-    const touchStartX = useRef(0);
-    const touchEndX = useRef(0);
+    const touchStartX = useRef<number | null>(null);
 
-    // Auto-slide only if not loading and we have images
+    // Respect the first slot until it fails or the intro deadline passes.
     useEffect(() => {
-        if (loading || images.length <= 1 || isPaused || autoPlayPaused) return;
+        if (loading || currentIndex !== null) return;
+        const first = images.findIndex((_, i) => states[i] === "ready");
+        if (first >= 0 && (first === 0 || states[0] === "failed" || !introVisible)) {
+            setCurrentIndex(first);
+        }
+    }, [images, states, currentIndex, loading, introVisible]);
+
+    useEffect(() => {
+        if (introVisible && !loading && (currentIndex !== null || images.every((_, i) => states[i] === "failed"))) {
+            onReady();
+        }
+    }, [introVisible, loading, currentIndex, images, states, onReady]);
+
+    function adjacent(direction: number) {
+        if (currentIndex === null) return null;
+        for (let step = 1; step < images.length; step++) {
+            const index = (currentIndex + direction * step + images.length) % images.length;
+            if (states[index] !== "failed") return index;
+        }
+        return null;
+    }
+
+    const next = adjacent(1);
+    const nextReady = next !== null && states[next] === "ready";
+    useEffect(() => {
+        if (introVisible || !nextReady || isPaused || autoPlayPaused) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const timer = setInterval(() => {
-            setCurrentIndex((prev) => (prev + 1) % images.length);
-        }, 5000);
-        return () => clearInterval(timer);
-    }, [images, loading, isPaused, autoPlayPaused]);
-
-    function handleTouchStart(e: React.TouchEvent | React.MouseEvent) {
-        setIsPaused(true);
-        touchStartX.current = "touches" in e ? e.touches[0].clientX : e.clientX;
-    }
-
-    function handleTouchMove(e: React.TouchEvent | React.MouseEvent) {
-        touchEndX.current = "touches" in e ? e.touches[0].clientX : e.clientX;
-    }
-
-    function handleTouchEnd() {
-        const diff = touchStartX.current - touchEndX.current;
-        const threshold = 50;
-        if (Math.abs(diff) > threshold) {
-            if (diff > 0) {
-                setCurrentIndex((prev) => (prev + 1) % images.length);
-            } else {
-                setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
-            }
-        }
-        setIsPaused(false);
-    }
-
-    // Never download every banner up front. Keep the current slide and add
-    // new slides only as they are visited or when the next one is warmed up.
-    useEffect(() => {
-        setLoadedSlides((prev) => (prev.has(currentIndex) ? prev : new Set(prev).add(currentIndex)));
-    }, [currentIndex]);
-
-    // Let the visible banner finish loading before warming the next slide.
-    useEffect(() => {
-        if (images.length <= 1) return;
-        const nextIndex = (currentIndex + 1) % images.length;
-        const timer = window.setTimeout(() => {
-            setLoadedSlides((prev) => (prev.has(nextIndex) ? prev : new Set(prev).add(nextIndex)));
-        }, 1800);
+        const timer = window.setTimeout(() => setCurrentIndex(next), 5000);
         return () => window.clearTimeout(timer);
-    }, [currentIndex, images]);
+    }, [introVisible, next, nextReady, isPaused, autoPlayPaused]);
 
-    const goToSlide = (index: number) => {
-        setCurrentIndex(index);
-    };
+    function handlePointerUp(event: React.PointerEvent) {
+        const start = touchStartX.current;
+        touchStartX.current = null;
+        setIsPaused(false);
+        if (start === null || Math.abs(start - event.clientX) < 50) return;
+        const target = adjacent(start > event.clientX ? 1 : -1);
+        if (target !== null && states[target] === "ready") setCurrentIndex(target);
+    }
 
-    // --- Render content based on state ---
     const renderContent = () => {
-        if (loading) {
-            // Skeleton placeholder – matches the banner dimensions
-            return (
-                <div className="relative aspect-video w-full overflow-hidden rounded-[1.5rem] bg-gray-200 shadow-xl shadow-charcoal/10 ring-1 ring-inset ring-paprish-200/50">
-                    <div className="w-full h-full bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 animate-pulse" />
-                </div>
-            );
-        }
-
-        if (!images || images.length === 0) {
-            // No banners – show a subtle placeholder (still occupies space)
-            return (
-                <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-cream via-white to-paprish-100 shadow-xl shadow-charcoal/10 ring-1 ring-inset ring-paprish-200/50">
-                    <span className="rounded-full border border-paprish-200/70 bg-white/80 px-5 py-2 text-paprish-700 font-serif text-sm shadow-sm">Paprish Foods · Made with care</span>
-                </div>
-            );
-        }
-
-        // Actual carousel
         return (
             <div className="w-full">
             <div
-                className="group relative aspect-video w-full select-none overflow-hidden rounded-[1.5rem] bg-paprish-50 shadow-[0_22px_55px_rgba(45,33,22,0.14)] ring-1 ring-inset ring-white/50"
-                onTouchStart={handleTouchStart}
-                onTouchMove={handleTouchMove}
-                onTouchEnd={handleTouchEnd}
-                onMouseDown={handleTouchStart}
-                onMouseMove={handleTouchMove}
-                onMouseUp={handleTouchEnd}
-                onMouseLeave={() => setIsPaused(false)}
+                className="group relative aspect-video w-full touch-pan-y touch-pinch-zoom select-none overflow-hidden rounded-2xl bg-cream shadow-[0_12px_32px_-12px_rgba(66,42,20,0.28)] ring-[3px] ring-[#fffaf1] sm:rounded-[1.5rem] sm:ring-4"
+                onPointerDown={event => {
+                    if (!event.isPrimary || (event.target as Element).closest("button")) return;
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    touchStartX.current = event.clientX;
+                    setIsPaused(true);
+                }}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={() => { touchStartX.current = null; setIsPaused(false); }}
             >
-                <div
-                    className="flex h-full w-full transition-transform duration-700 ease-in-out"
-                    style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-                >
-                    {images.map((src, index) => {
-                        const shouldLoad = index === currentIndex || loadedSlides.has(index);
-                        return (
-                            <div key={index} className="flex-[0_0_100%] min-w-0 h-full">
-                                {shouldLoad && (
-                                    <img
-                                        src={src}
-                                        alt={`Paprish Foods offer banner, slide ${index + 1}`}
-                                        className="h-full w-full bg-paprish-50 object-cover object-center"
-                                        loading="eager"
-                                        decoding="async"
-                                        fetchPriority={index === currentIndex ? "high" : "low"}
-                                        width="1600"
-                                        height="900"
-                                        onError={(e) => {
-                                            (e.target as HTMLImageElement).src =
-                                                'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"%3E%3Crect fill="%23fdf6ec" width="800" height="450"/%3E%3Ctext fill="%23c4853d" font-family="serif" font-size="30" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3ENo Image%3C/text%3E%3C/svg%3E';
-                                        }}
-                                    />
-                                )}
-                            </div>
-                        );
-                    })}
-                </div>
-
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-charcoal/25 via-transparent to-transparent" />
+                {currentIndex === null && (
+                    <div className="absolute inset-0 grid place-items-center bg-cream">
+                        <img src="/images/logo.webp" alt="Paprish Foods" className="h-1/2 w-auto" />
+                    </div>
+                )}
+                {images.map((src, index) => (
+                    <img
+                        key={src + index}
+                        src={src}
+                        alt={`Paprish Foods offer banner, slide ${index + 1}`}
+                        aria-hidden={index !== currentIndex}
+                        draggable={false}
+                        className={`absolute inset-0 h-full w-full object-contain ${introVisible ? "" : "transition-opacity duration-300 motion-reduce:transition-none"} ${index === currentIndex ? "opacity-100" : "opacity-0"}`}
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority={index === 0 ? "high" : "low"}
+                        width="1600"
+                        height="900"
+                        onLoad={async event => {
+                            const image = event.currentTarget;
+                            try {
+                                await image.decode();
+                            } catch {
+                                if (!image.naturalWidth) {
+                                    setStates(prev => ({ ...prev, [index]: "failed" }));
+                                    return;
+                                }
+                            }
+                            setStates(prev => ({ ...prev, [index]: "ready" }));
+                        }}
+                        onError={() => setStates(prev => ({ ...prev, [index]: "failed" }))}
+                    />
+                ))}
 
                 {/* Compact controls keep the banner clear on narrow screens. */}
-                {images.length > 1 && (
+                {next !== null && (
                     <>
                     <div className="pointer-events-none absolute bottom-4 left-4 z-10 hidden justify-start gap-2 sm:flex sm:bottom-5 sm:left-5">
                         <div role="group" aria-label="Featured offer slides" className="pointer-events-auto flex gap-1 rounded-full bg-black/40 px-1.5 backdrop-blur-sm">
@@ -139,8 +114,9 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                                     key={index}
                                     type="button"
                                     aria-current={index === currentIndex ? "true" : undefined}
-                                    onClick={() => goToSlide(index)}
-                                    className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white"
+                                    disabled={states[index] !== "ready"}
+                                    onClick={() => setCurrentIndex(index)}
+                                    className="flex h-11 w-11 disabled:opacity-40 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white"
                                     aria-label={`Go to slide ${index + 1}`}
                                 ><span aria-hidden="true" className={`h-2.5 rounded-full transition-[width,background-color] duration-200 ${index === currentIndex ? "w-6 bg-paprish-300" : "w-2.5 bg-white/70"}`} /></button>
                             ))}
@@ -170,7 +146,7 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                     </span>
                 </button>
             </div>
-            <div className="mx-auto mt-12 flex w-full max-w-xs flex-col items-center justify-center gap-2.5 px-3 sm:mt-8 sm:max-w-sm sm:gap-3 lg:mt-10 lg:max-w-md">
+            <div className="mx-auto mt-7 flex w-full max-w-xs flex-col items-center justify-center gap-2.5 px-3 sm:mt-8 sm:max-w-sm sm:gap-3 lg:mt-10 lg:max-w-md">
                 <a href="#products" aria-label="Explore Paprish Foods products" className="group flex w-full min-h-11 items-center justify-center gap-2 rounded-full border border-paprish-200 bg-white/90 py-1.5 pl-4 pr-2 text-xs font-semibold text-charcoal shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-paprish-400 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700 sm:min-h-12 sm:pl-5 sm:text-sm lg:min-h-14 lg:gap-3 lg:py-3 lg:pl-7 lg:text-base">
                     <span className="lg:hidden">Explore Products</span>
                     <span className="hidden lg:inline">Explore Our Products</span>
@@ -194,13 +170,13 @@ export default function BannerCarousel({ images, loading = false }: BannerCarous
                 src="/images/spice-sprig.svg"
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute right-0 top-0 w-44 opacity-70 sm:right-4 sm:top-2 sm:w-64 lg:right-8 lg:top-4 lg:w-80"
+                className="pointer-events-none absolute right-0 top-0 w-44 opacity-40 sm:right-4 sm:top-2 sm:w-64 lg:right-8 lg:top-4 lg:w-80"
             />
             <img
                 src="/images/spice-sprig.svg"
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute left-0 bottom-[8%] w-40 opacity-70 sm:left-4 sm:w-56 lg:left-8 lg:bottom-[10%] lg:w-72"
+                className="pointer-events-none absolute left-0 bottom-[8%] w-40 opacity-40 sm:left-4 sm:w-56 lg:left-8 lg:bottom-[10%] lg:w-72"
             />
 
             <div className="relative z-10 mx-auto flex w-full max-w-[88rem] flex-1 flex-col justify-center px-4 sm:px-6 lg:px-8">

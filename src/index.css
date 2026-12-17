@@ -85,7 +85,7 @@ main[id] {
 
 /* Parchment wash with a hand-drawn spice sprig for a clear, brand-specific backdrop. */
 .spice-paper {
-  background-color: #faf7f2;
+  background-color: #eee5d9;
   background-image:
     url("/images/spice-sprig.svg"),
     radial-gradient(ellipse at 14% 22%, rgb(221 160 90 / 13%), transparent 34%),
@@ -138,7 +138,7 @@ main[id] {
 
 body {
   font-family: var(--font-sans);
-  background-color: #faf7f2;
+  background-color: #eee5d9;
   color: #1e1e1e;
   overflow-x: hidden;
 }
@@ -291,13 +291,31 @@ h6 {
 .reveal-on-scroll {
   opacity: 0;
   transform: translateY(32px);
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-on-scroll.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+@keyframes startup-logo-in {
+  from { opacity: 0.6; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.startup-logo {
+  animation: startup-logo-in 350ms ease-out;
+}
+
+@keyframes startup-loading-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(210%); }
+}
+
+.startup-loading-bar {
+  animation: startup-loading-slide 1.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -435,7 +453,7 @@ h6 {
 
 /* 1. Page surface: one continuous cream sheet with a subtle paper grain. */
 body {
-  background-color: #faf7f2;
+  background-color: #eee5d9;
   background-image: var(--paprish-grain);
   background-size: 180px 180px;
   background-repeat: repeat;

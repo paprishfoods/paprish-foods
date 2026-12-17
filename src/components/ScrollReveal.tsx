@@ -21,7 +21,7 @@ export default function ScrollReveal({ children, className = "", threshold = 0.1
           observer.unobserve(node);
         }
       },
-      { threshold, rootMargin: "0px 0px -40px 0px" }
+      { threshold: Math.min(threshold, 0.01), rootMargin: "220px 0px 220px 0px" }
     );
     observer.observe(node);
     return () => observer.disconnect();

@@ -62,12 +62,13 @@ export default function Products() {
       }
       setLoading(false);
     }
-    fetchProducts().catch(() => {
-      if (!cancelled) {
-        setLoadError(true);
-        setLoading(false);
-      }
-    });
+    fetchProducts()
+      .catch(() => {
+        if (!cancelled) {
+          setLoadError(true);
+          setLoading(false);
+        }
+      });
     return () => {
       cancelled = true;
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -174,11 +175,7 @@ export default function Products() {
               <>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                   {filtered.map((product, i) => (
-                    <ScrollReveal
-                      key={product.id}
-                      delay={i * 60}
-                      className={`${!showAll && i >= MOBILE_LIMIT ? "hidden sm:block" : ""}`}
-                    >
+                    <div key={product.id} className={!showAll && i >= MOBILE_LIMIT ? "hidden sm:block" : ""}>
                       <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/60 shadow-[0_8px_28px_rgba(72,48,25,0.07)] backdrop-blur-lg backdrop-saturate-125 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/85 hover:bg-white/70 hover:shadow-[0_14px_32px_rgba(72,48,25,0.11)] sm:rounded-[1.5rem]">
                         <span aria-hidden="true" className="pointer-events-none absolute inset-[7px] z-10 rounded-[1.1rem] border border-white/55 sm:rounded-[1.2rem]" />
                         {/* Image */}
@@ -194,7 +191,8 @@ export default function Products() {
                             className="h-full w-full rounded-xl object-cover object-center transition-transform duration-500 group-hover:scale-[1.04] sm:rounded-2xl"
                             width="400"
                             height="300"
-                            loading="lazy"
+                            loading="eager"
+                            fetchPriority={i < MOBILE_LIMIT ? "auto" : "low"}
                             decoding="async"
                             onError={(e) => { e.currentTarget.src = PLACEHOLDER; }}
                           />
@@ -253,7 +251,7 @@ export default function Products() {
                           </button>
                         </div>
                       </div>
-                    </ScrollReveal>
+                    </div>
                   ))}
                 </div>
 

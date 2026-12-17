@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -13,11 +13,6 @@ import BannerCarousel from "./components/BannerCarousel";
 import BirthdayOffer from "./components/BirthdayOffer";
 import { supabase } from "@/lib/supabase";
 
-type Banner = {
-  id: number;
-  image_url: string;
-  display_order: number;
-};
 
 function FloatingCart() {
   const { count } = useCart();
@@ -47,40 +42,47 @@ function FloatingCart() {
 export default function App() {
   const [bannerImages, setBannerImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [startupIntroVisible, setStartupIntroVisible] = useState(true);
+
+  const finishIntro = useCallback(() => setStartupIntroVisible(false), []);
 
   useEffect(() => {
+    if (!startupIntroVisible) return;
+    const fallback = window.setTimeout(() => setStartupIntroVisible(false), 6000);
+    return () => window.clearTimeout(fallback);
+  }, [startupIntroVisible]);
+
+  useEffect(() => {
+    const controller = new AbortController();
     async function fetchBanners() {
       try {
         const { data, error } = await supabase
           .from("banners")
-          .select("*")
+          .select("image_url")
           .neq("display_order", -1)
-          .order("display_order", { ascending: true });
+          .order("display_order", { ascending: true })
+          .abortSignal(controller.signal);
 
+        if (controller.signal.aborted) return;
         if (error) {
           console.error("Error fetching banners:", error);
           setBannerImages([]);
         } else if (data && data.length > 0) {
-          const images = data.map((b: Banner) => b.image_url);
-          const link = document.createElement("link");
-          link.rel = "preload";
-          link.as = "image";
-          link.href = images[0];
-          link.fetchPriority = "high";
-          document.head.appendChild(link);
-          setBannerImages(images);
+          setBannerImages(data.map(b => b.image_url).filter(Boolean));
         } else {
           setBannerImages([]);
         }
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error("Unexpected error:", err);
         setBannerImages([]);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
 
     fetchBanners();
+    return () => controller.abort();
   }, []);
 
   return (
@@ -89,7 +91,7 @@ export default function App() {
       <Navbar />
       <main id="main-content" tabIndex={-1}>
         {/* Always render the banner component – it handles loading, empty, and carousel states */}
-        <BannerCarousel images={bannerImages} loading={loading} />
+        <BannerCarousel images={bannerImages} loading={loading} introVisible={startupIntroVisible} onReady={finishIntro} />
         <Hero />
         <Products />
         <About />
@@ -100,6 +102,20 @@ export default function App() {
       <Footer />
       <FloatingCart />
       <BirthdayOffer />
+      <div
+        role="status"
+        aria-live="polite"
+        aria-hidden={!startupIntroVisible}
+        className={`fixed inset-0 z-[100] grid place-items-center bg-[#eee5d9] transition-opacity duration-200 ${startupIntroVisible ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      >
+        <div className="flex flex-col items-center px-6 text-center">
+          <img src="/images/logo.webp" alt="Paprish Foods" className="startup-logo h-28 w-auto object-contain sm:h-36" />
+          <span className="sr-only">Loading Paprish Foods</span>
+          <span aria-hidden="true" className="mt-4 h-[2px] w-24 overflow-hidden rounded-full bg-white/70">
+            <span className={startupIntroVisible ? "startup-loading-bar block h-full w-1/2 rounded-full bg-crimson-700" : "hidden"} />
+          </span>
+        </div>
+      </div>
     </CartProvider>
   );
 }
