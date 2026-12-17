@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useLayoutEffect, useRef } from "react";
 import ScrollReveal from "./ScrollReveal";
 import { supabase } from "@/lib/supabase";
 import { CATEGORIES, normalizeProductCategory, type Product } from "@/types/product";
@@ -202,7 +202,8 @@ export default function Products() {
               <>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                   {filtered.map((product, i) => (
-                    <div key={product.id} className={!showAll && i >= MOBILE_LIMIT ? "hidden sm:block" : ""}>
+                    <Fragment key={product.id}>
+                    <div className={!showAll && i >= MOBILE_LIMIT ? "hidden sm:block" : ""}>
                       <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/60 shadow-[0_8px_28px_rgba(72,48,25,0.07)] backdrop-blur-lg backdrop-saturate-125 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/85 hover:bg-white/70 hover:shadow-[0_14px_32px_rgba(72,48,25,0.11)] sm:rounded-[1.5rem]">
                         <span aria-hidden="true" className="pointer-events-none absolute inset-[7px] z-10 rounded-[1.1rem] border border-white/55 sm:rounded-[1.2rem]" />
                         {/* Image */}
@@ -288,33 +289,32 @@ export default function Products() {
                         </div>
                       </div>
                     </div>
+                    {i === MOBILE_LIMIT - 1 && hasMore && (
+                      <div className="col-span-2 flex justify-center py-2 sm:hidden">
+                        <button
+                          type="button"
+                          aria-expanded={showAll}
+                          onClick={() => {
+                            if (showAll) {
+                              setShowAll(false);
+                              requestAnimationFrame(() => productsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                            } else {
+                              setShowAll(true);
+                            }
+                          }}
+                          className="flex min-h-11 items-center gap-2 rounded-full border border-charcoal/10 bg-white px-8 py-3 text-sm font-semibold text-charcoal shadow-sm transition-colors hover:bg-paprish-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700"
+                        >
+                          {showAll ? (
+                            <>View less products <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 15l-6-6-6 6" /></svg></>
+                          ) : (
+                            <>View more products <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg></>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                    </Fragment>
                   ))}
                 </div>
-
-                {/* See All / Show Less — mobile only */}
-                {hasMore && (
-                  <div className="mt-8 flex justify-center sm:hidden">
-                    <button
-                      type="button"
-                      aria-expanded={showAll}
-                      onClick={() => {
-                        if (showAll) {
-                          setShowAll(false);
-                          requestAnimationFrame(() => productsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
-                        } else {
-                          setShowAll(true);
-                        }
-                      }}
-                      className="flex min-h-11 items-center gap-2 rounded-full border border-charcoal/10 bg-white px-8 py-3 text-sm font-semibold text-charcoal shadow-sm transition-colors hover:bg-paprish-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700"
-                    >
-                      {showAll ? (
-                        <>View less products <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 15l-6-6-6 6" /></svg></>
-                      ) : (
-                        <>View more products <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg></>
-                      )}
-                    </button>
-                  </div>
-                )}
               </>
             )}
           </>
