@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import ScrollReveal from "./ScrollReveal";
 import { supabase } from "@/lib/supabase";
 import { CATEGORIES, normalizeProductCategory, type Product } from "@/types/product";
@@ -28,12 +28,22 @@ export default function Products() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [showAll, setShowAll] = useState(false);
   const [expandedDescriptionId, setExpandedDescriptionId] = useState<string | null>(null);
+  const pendingDescriptionAnchor = useRef<{ element: HTMLButtonElement; top: number } | null>(null);
   const { addToCart } = useCart();
 
   // Toast state and handler
   const [toast, setToast] = useState<string | null>(null);
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const anchor = pendingDescriptionAnchor.current;
+    if (!anchor) return;
+    pendingDescriptionAnchor.current = null;
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      const delta = anchor.element.getBoundingClientRect().top - anchor.top;
+      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
+    }
+  }, [expandedDescriptionId]);
   function handleAddToCart(product: Product, e: React.MouseEvent) {
     e.stopPropagation();
     addToCart(product);
@@ -215,7 +225,10 @@ export default function Products() {
                                 <button
                                   type="button"
                                   aria-expanded={expandedDescriptionId === product.id}
-                                  onClick={() => setExpandedDescriptionId((current) => current === product.id ? null : product.id)}
+                                  onClick={(event) => {
+                                    pendingDescriptionAnchor.current = { element: event.currentTarget, top: event.currentTarget.getBoundingClientRect().top };
+                                    setExpandedDescriptionId((current) => current === product.id ? null : product.id);
+                                  }}
                                   className="mb-3 inline-flex min-h-11 w-fit items-center gap-1 py-2 text-xs font-semibold text-crimson-700 transition-colors hover:text-crimson-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700"
                                 >
                                   {expandedDescriptionId === product.id ? "View less" : "View more"}
