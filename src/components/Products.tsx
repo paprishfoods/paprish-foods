@@ -22,6 +22,7 @@ function sortByCategory(products: Product[]) {
 }
 
 export default function Products() {
+  const productsSectionRef = useRef<HTMLElement>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -125,7 +126,7 @@ export default function Products() {
   const hasMore = filtered.length > MOBILE_LIMIT;
 
   return (
-    <section id="products" tabIndex={-1} className="leaf-ornament leaf-ornament--left-bottom relative py-24 lg:py-32 [overflow-anchor:none]">
+    <section ref={productsSectionRef} id="products" tabIndex={-1} className="leaf-ornament leaf-ornament--left-bottom relative py-24 lg:py-32 [overflow-anchor:none]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <ScrollReveal>
@@ -296,13 +297,20 @@ export default function Products() {
                     <button
                       type="button"
                       aria-expanded={showAll}
-                      onClick={() => setShowAll(!showAll)}
+                      onClick={() => {
+                        if (showAll) {
+                          setShowAll(false);
+                          requestAnimationFrame(() => productsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                        } else {
+                          setShowAll(true);
+                        }
+                      }}
                       className="flex min-h-11 items-center gap-2 rounded-full border border-charcoal/10 bg-white px-8 py-3 text-sm font-semibold text-charcoal shadow-sm transition-colors hover:bg-paprish-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson-700"
                     >
                       {showAll ? (
-                        <>Show Less <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 15l-6-6-6 6" /></svg></>
+                        <>View less products <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 15l-6-6-6 6" /></svg></>
                       ) : (
-                        <>See All {filtered.length} Products <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg></>
+                        <>View more products <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg></>
                       )}
                     </button>
                   </div>
