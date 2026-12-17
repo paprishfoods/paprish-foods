@@ -41,7 +41,13 @@ export default function Products() {
     pendingDescriptionAnchor.current = null;
     if (window.matchMedia("(max-width: 767px)").matches) {
       const delta = anchor.element.getBoundingClientRect().top - anchor.top;
-      if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
+      if (Math.abs(delta) > 1) {
+        const root = document.documentElement;
+        const previousBehavior = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(window.scrollX, window.scrollY + delta);
+        requestAnimationFrame(() => { root.style.scrollBehavior = previousBehavior; });
+      }
     }
   }, [expandedDescriptionId]);
   function handleAddToCart(product: Product, e: React.MouseEvent) {
@@ -109,7 +115,7 @@ export default function Products() {
   const hasMore = filtered.length > MOBILE_LIMIT;
 
   return (
-    <section id="products" tabIndex={-1} className="leaf-ornament leaf-ornament--left-bottom relative py-24 lg:py-32">
+    <section id="products" tabIndex={-1} className="leaf-ornament leaf-ornament--left-bottom relative py-24 lg:py-32 [overflow-anchor:none]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <ScrollReveal>
@@ -201,7 +207,7 @@ export default function Products() {
                             className="h-full w-full rounded-xl object-cover object-center transition-transform duration-500 group-hover:scale-[1.04] sm:rounded-2xl"
                             width="400"
                             height="300"
-                            loading="eager"
+                            loading={i < MOBILE_LIMIT ? "eager" : "lazy"}
                             fetchPriority={i < MOBILE_LIMIT ? "auto" : "low"}
                             decoding="async"
                             onError={(e) => { e.currentTarget.src = PLACEHOLDER; }}
