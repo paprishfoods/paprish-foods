@@ -29,7 +29,10 @@ export default function Products() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [showAll, setShowAll] = useState(false);
   const [expandedDescriptionIds, setExpandedDescriptionIds] = useState<Set<string>>(() => new Set());
-  const pendingDescriptionAnchor = useRef<{ element: HTMLButtonElement; top: number } | null>(null);
+  const pendingScrollAnchor = useRef<{ element: HTMLButtonElement; top: number } | null>(null);
+  const pendingCollapseScroll = useRef(false);
+  const anchorRestoreTimer = useRef<number | null>(null);
+  const savedScrollBehavior = useRef<string | null>(null);
   const { addToCart } = useCart();
 
   // Toast state and handler
@@ -37,21 +40,65 @@ export default function Products() {
   const [orderHintVisible, setOrderHintVisible] = useState(false);
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    const anchor = pendingDescriptionAnchor.current;
-    if (!anchor) return;
-    pendingDescriptionAnchor.current = null;
-    if (window.matchMedia("(max-width: 767px)").matches) {
-      const delta = anchor.element.getBoundingClientRect().top - anchor.top;
-      if (Math.abs(delta) > 1) {
-        const root = document.documentElement;
-        const previousBehavior = root.style.scrollBehavior;
-        root.style.scrollBehavior = "auto";
-        window.scrollTo(window.scrollX, window.scrollY + delta);
-        requestAnimationFrame(() => { root.style.scrollBehavior = previousBehavior; });
-      }
+
+  function suppressOverflowAnchor() {
+    if (anchorRestoreTimer.current !== null) {
+      window.cancelAnimationFrame(anchorRestoreTimer.current);
+      anchorRestoreTimer.current = null;
     }
-  }, [expandedDescriptionIds]);
+    document.documentElement.style.overflowAnchor = "none";
+  }
+
+  function restoreRootScrollStyles() {
+    const root = document.documentElement;
+    if (savedScrollBehavior.current !== null) {
+      root.style.scrollBehavior = savedScrollBehavior.current;
+      savedScrollBehavior.current = null;
+    }
+    root.style.overflowAnchor = "";
+  }
+
+  function captureButtonAnchor(element: HTMLButtonElement) {
+    suppressOverflowAnchor();
+    pendingScrollAnchor.current = { element, top: element.getBoundingClientRect().top };
+  }
+
+  useLayoutEffect(() => {
+    const anchor = pendingScrollAnchor.current;
+    if (!anchor) return;
+    pendingScrollAnchor.current = null;
+
+    const root = document.documentElement;
+    const delta = anchor.element.getBoundingClientRect().top - anchor.top;
+    if (Math.abs(delta) > 1) {
+      if (savedScrollBehavior.current === null) {
+        savedScrollBehavior.current = root.style.scrollBehavior;
+      }
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(window.scrollX, window.scrollY + delta);
+    }
+
+    anchorRestoreTimer.current = window.requestAnimationFrame(() => {
+      if (savedScrollBehavior.current !== null) {
+        root.style.scrollBehavior = savedScrollBehavior.current;
+        savedScrollBehavior.current = null;
+      }
+      anchorRestoreTimer.current = window.requestAnimationFrame(() => {
+        root.style.overflowAnchor = "";
+        anchorRestoreTimer.current = null;
+      });
+    });
+  }, [expandedDescriptionIds, showAll]);
+
+  useEffect(() => {
+    if (showAll || !pendingCollapseScroll.current) return;
+    pendingCollapseScroll.current = false;
+    const frame = window.requestAnimationFrame(() => {
+      restoreRootScrollStyles();
+      productsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [showAll]);
   function handleAddToCart(product: Product, e: React.MouseEvent) {
     e.stopPropagation();
     addToCart(product);
@@ -90,6 +137,8 @@ export default function Products() {
     return () => {
       cancelled = true;
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
+      if (anchorRestoreTimer.current !== null) window.cancelAnimationFrame(anchorRestoreTimer.current);
+      restoreRootScrollStyles();
     };
   }, []);
 
@@ -126,7 +175,7 @@ export default function Products() {
   const hasMore = filtered.length > MOBILE_LIMIT;
 
   return (
-    <section ref={productsSectionRef} id="products" tabIndex={-1} className="leaf-ornament leaf-ornament--left-bottom relative py-24 lg:py-32 [overflow-anchor:none]">
+    <section ref={productsSectionRef} id="products" tabIndex={-1} className="leaf-ornament leaf-ornament--left-bottom relative py-24 lg:py-32">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <ScrollReveal>
@@ -245,7 +294,9 @@ export default function Products() {
                                   aria-controls={`product-description-${product.id}`}
                                   aria-expanded={expandedDescriptionIds.has(product.id)}
                                   onClick={(event) => {
-                                    pendingDescriptionAnchor.current = { element: event.currentTarget, top: event.currentTarget.getBoundingClientRect().top };
+                                    if (window.matchMedia("(max-width: 767px)").matches) {
+                                      captureButtonAnchor(event.currentTarget);
+                                    }
                                     setExpandedDescriptionIds((current) => {
                                       const next = new Set(current);
                                       if (next.has(product.id)) next.delete(product.id);
@@ -289,15 +340,19 @@ export default function Products() {
                         </div>
                       </div>
                     </div>
-                    {i === MOBILE_LIMIT - 1 && hasMore && (
-                      <div className="col-span-2 flex justify-center py-2 sm:hidden">
+                    </Fragment>
+                  ))}
+                </div>
+                    {hasMore && (
+                      <div className="mt-8 flex justify-center sm:hidden">
                         <button
                           type="button"
                           aria-expanded={showAll}
                           onClick={() => {
                             if (showAll) {
+                              suppressOverflowAnchor();
+                              pendingCollapseScroll.current = true;
                               setShowAll(false);
-                              requestAnimationFrame(() => productsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
                             } else {
                               setShowAll(true);
                             }
@@ -312,9 +367,6 @@ export default function Products() {
                         </button>
                       </div>
                     )}
-                    </Fragment>
-                  ))}
-                </div>
               </>
             )}
           </>
