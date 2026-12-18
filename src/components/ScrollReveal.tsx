@@ -13,19 +13,27 @@ export default function ScrollReveal({ children, className = "", threshold = 0.1
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node || isVisible) return;
+    if (window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      setIsVisible(true);
+      return;
+    }
+    let timer: number | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setTimeout(() => setIsVisible(true), delay);
+          timer = window.setTimeout(() => setIsVisible(true), delay);
           observer.unobserve(node);
         }
       },
       { threshold: Math.min(threshold, 0.01), rootMargin: "220px 0px 220px 0px" }
     );
     observer.observe(node);
-    return () => observer.disconnect();
-  }, [threshold, delay]);
+    return () => {
+      observer.disconnect();
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [threshold, delay, isVisible]);
 
   return (
     <div ref={ref} className={`reveal-on-scroll ${isVisible ? "is-visible" : ""} ${className}`}>

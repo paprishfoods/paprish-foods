@@ -3,15 +3,21 @@ import { useState, useEffect, useRef } from "react";
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const scrolledRef = useRef(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   // Changes the background from transparent to white when scrolling down
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      const next = window.scrollY > 20;
+      if (next !== scrolledRef.current) {
+        scrolledRef.current = next;
+        setIsScrolled(next);
+      }
     };
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -47,8 +53,8 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${isScrolled || mobileMenuOpen
-          ? "border-b border-white/50 bg-white/65 py-2 shadow-[0_4px_24px_-8px_rgba(30,30,30,0.18)] backdrop-blur-2xl backdrop-saturate-150"
+      className={`fixed top-0 inset-x-0 z-50 transition-[background-color,border-color,box-shadow] duration-200 ${isScrolled || mobileMenuOpen
+          ? "border-b border-white/50 bg-[#fcf9f4] py-2 shadow-[0_4px_24px_-8px_rgba(30,30,30,0.18)] lg:bg-white/85 lg:backdrop-blur-lg"
           : "border-b border-transparent bg-transparent py-5 lg:py-8"
         }`}
     >
@@ -59,7 +65,7 @@ export default function Navbar() {
           ref={menuTriggerRef}
           aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileMenuOpen}
-          className={`lg:hidden text-charcoal p-2 focus:outline-none transition-all duration-500 ${isScrolled ? "mt-0" : "-mt-4"
+          className={`lg:hidden text-charcoal p-2 focus:outline-none ${isScrolled ? "mt-0" : "-mt-4"
             }`}
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
@@ -86,7 +92,7 @@ export default function Navbar() {
           <img
             src="/images/logo.png"
             alt="Paprish Foods Logo"
-            className={`w-auto object-contain transition-all duration-500 group-hover:scale-105 ${isScrolled || mobileMenuOpen
+            className={`w-auto object-contain lg:transition-transform lg:duration-200 lg:group-hover:scale-105 ${isScrolled || mobileMenuOpen
                 ? "h-10 lg:h-16 -mt-1"
                 : "h-42 lg:h-[270px] -mt-4"
               }`}

@@ -31,6 +31,7 @@ export default function Products() {
   const [expandedDescriptionIds, setExpandedDescriptionIds] = useState<Set<string>>(() => new Set());
   const pendingScrollAnchor = useRef<{ element: HTMLButtonElement; top: number } | null>(null);
   const pendingCollapseScroll = useRef(false);
+  const pendingExpandUnlock = useRef(false);
   const anchorRestoreTimer = useRef<number | null>(null);
   const savedScrollBehavior = useRef<string | null>(null);
   const { addToCart } = useCart();
@@ -89,6 +90,18 @@ export default function Products() {
       });
     });
   }, [expandedDescriptionIds, showAll]);
+
+  useLayoutEffect(() => {
+    if (!showAll || !pendingExpandUnlock.current) return;
+    pendingExpandUnlock.current = false;
+    const frame = window.requestAnimationFrame(() => {
+      anchorRestoreTimer.current = window.requestAnimationFrame(() => {
+        restoreRootScrollStyles();
+        anchorRestoreTimer.current = null;
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [showAll]);
 
   useEffect(() => {
     if (showAll || !pendingCollapseScroll.current) return;
@@ -253,7 +266,7 @@ export default function Products() {
                   {filtered.map((product, i) => (
                     <Fragment key={product.id}>
                     <div className={!showAll && i >= MOBILE_LIMIT ? "hidden sm:block" : ""}>
-                      <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/60 shadow-[0_8px_28px_rgba(72,48,25,0.07)] backdrop-blur-lg backdrop-saturate-125 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/85 hover:bg-white/70 hover:shadow-[0_14px_32px_rgba(72,48,25,0.11)] sm:rounded-[1.5rem]">
+                      <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/90 shadow-[0_8px_28px_rgba(72,48,25,0.07)] sm:bg-white/60 sm:backdrop-blur-lg sm:backdrop-saturate-125 transition-[background-color,border-color,box-shadow] duration-200 sm:hover:-translate-y-0.5 hover:border-white/85 hover:bg-white/70 hover:shadow-[0_14px_32px_rgba(72,48,25,0.11)] sm:rounded-[1.5rem]">
                         <span aria-hidden="true" className="pointer-events-none absolute inset-[7px] z-10 rounded-[1.1rem] border border-white/55 sm:rounded-[1.2rem]" />
                         {/* Image */}
                         <div className="relative m-2 aspect-square shrink-0 overflow-hidden rounded-xl border border-white/70 bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.96),rgba(250,241,224,0.72)_70%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] sm:m-3 sm:rounded-2xl">
@@ -354,6 +367,8 @@ export default function Products() {
                               pendingCollapseScroll.current = true;
                               setShowAll(false);
                             } else {
+                              suppressOverflowAnchor();
+                              pendingExpandUnlock.current = true;
                               setShowAll(true);
                             }
                           }}
